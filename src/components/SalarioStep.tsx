@@ -1,6 +1,6 @@
 import type { SalaryParams } from '../types';
 import { MathInput } from './MathInput';
-import { ArrowLeftIcon, ArrowRightIcon, Switch } from './NumeraBrand';
+import { ArrowLeftIcon, ArrowRightIcon, ChevronDownIcon, Switch } from './NumeraBrand';
 
 interface Props {
   data: SalaryParams;
@@ -11,45 +11,50 @@ interface Props {
 
 export function SalarioStep({ data, update, onNext, onBack }: Props) {
   return (
-    <div className="glass-card animate-step-enter">
-      <span className="label-ui tone-muted num">Passo 02 · Pagamento</span>
-      <h2 className="step-heading">Regras de Pagamento</h2>
-      <p className="step-lead">
-        Informe quando você recebe e se há adiantamento salarial. Essas datas determinam o fluxo de caixa projetado mês a mês.
+    <div className="wizard-step">
+      <span className="label-ui tone-muted num wizard-eyebrow">Passo 2 de 7</span>
+      <h2 className="wizard-heading">
+        Quando o salário <strong>cai na conta</strong>?
+      </h2>
+      <p className="wizard-lead">
+        Defina a data do pagamento e se há adiantamento quinzenal.
       </p>
 
-      <div style={{ marginBottom: '1.5rem' }}>
-        <label htmlFor="dia_pagamento" className="field-label">Quando você recebe o salário?</label>
+      <div className="section-panel">
+        <label htmlFor="dia_pagamento" className="field-label">Data do Pagamento</label>
         <p className="field-help">
-          A data de crédito afeta o saldo projetado em cada mês da visualização.
+          Define em qual mês cada crédito aparece na tabela.
         </p>
-        <select
-          id="dia_pagamento"
-          className="input-field"
-          value={data.dia_pagamento.toString()}
-          onChange={(e) => update('dia_pagamento', e.target.value === 'ultimo' ? 'ultimo' : Number(e.target.value))}
-        >
-          <option value="ultimo">Último dia útil do mês</option>
-          <option value="5">Quinto dia útil do mês seguinte</option>
-        </select>
+        <div className="select-wrap">
+          <select
+            id="dia_pagamento"
+            className="input-field"
+            value={data.dia_pagamento.toString()}
+            onChange={(e) => update('dia_pagamento', e.target.value === 'ultimo' ? 'ultimo' : Number(e.target.value))}
+          >
+            <option value="ultimo">Último dia útil do mês</option>
+            <option value="5">Quinto dia útil do mês seguinte</option>
+          </select>
+          <ChevronDownIcon size={16} className="select-chevron" />
+        </div>
       </div>
 
-      <div className="section-panel">
+      <div className="section-panel" style={{ marginBottom: data.tem_adiantamento ? '1.25rem' : 0 }}>
         <Switch
           id="tem_adiantamento"
           checked={data.tem_adiantamento}
           onChange={(checked) => update('tem_adiantamento', checked)}
           label="Recebo adiantamento salarial"
-          description="Marque se a empresa paga uma parte do salário antecipadamente, geralmente na primeira quinzena."
+          description="Marque se parte do salário cai antecipadamente, geralmente na primeira quinzena."
         />
       </div>
 
       {data.tem_adiantamento && (
-        <div className="section-panel section-panel--elevated grid-2 animate-card-reveal">
+        <div className="section-panel section-panel--elevated grid-2 animate-card-reveal" style={{ marginBottom: 0 }}>
           <div>
             <label htmlFor="valor_adiantamento" className="field-label">Valor do Adiantamento (R$)</label>
             <p className="field-help">
-              Valor em reais. Suporta expressões matemáticas.
+              Aceita contas como 0.3*8356.82.
             </p>
             <MathInput
               id="valor_adiantamento"
@@ -61,7 +66,7 @@ export function SalarioStep({ data, update, onNext, onBack }: Props) {
           <div>
             <label htmlFor="dia_adiantamento" className="field-label">Dia do Adiantamento</label>
             <p className="field-help">
-              Dia do mês em que o valor é creditado na conta.
+              Dia do mês em que o valor cai na conta.
             </p>
             <MathInput
               id="dia_adiantamento"
@@ -79,7 +84,7 @@ export function SalarioStep({ data, update, onNext, onBack }: Props) {
           <span>Voltar</span>
         </button>
         <button type="button" className="btn-primary" onClick={onNext}>
-          <span>Próximo Passo</span>
+          <span>Próximo</span>
           <ArrowRightIcon size={16} />
         </button>
       </div>

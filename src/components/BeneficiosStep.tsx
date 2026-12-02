@@ -30,15 +30,15 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
     : 'Participação nos Lucros e Resultados tributada por tabela própria mais favorável que o IRRF mensal.';
 
   return (
-    <div className="glass-card animate-step-enter">
-      <span className="label-ui tone-muted num">Passo 04 · Benefícios</span>
-      <h2 className="step-heading">
-        {isPJ ? 'Benefícios e Distribuição de Lucros' : 'Benefícios e PLR'}
+    <div className="wizard-step">
+      <span className="label-ui tone-muted num wizard-eyebrow">Passo 4 de 7</span>
+      <h2 className="wizard-heading">
+        {isPJ ? <>Quais <strong>benefícios e bônus</strong> entram?</> : <>Quais <strong>benefícios</strong> você recebe?</>}
       </h2>
-      <p className="step-lead">
+      <p className="wizard-lead">
         {isPJ
-          ? 'Informe os benefícios recebidos via empresa. Eles entram no cálculo da remuneração total.'
-          : 'Informe tickets, PLR e planos custeados pela empresa. Eles compõem sua remuneração total além do salário.'}
+          ? 'Informe pró-labore extra, distribuição de lucros, tickets e planos pagos pela empresa.'
+          : 'Informe vale-refeição, PLR e planos pagos pela empresa.'}
       </p>
 
       {/* PJ: Distribuição de lucros mensal */}
@@ -60,12 +60,12 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
       {/* Ticket mensal */}
       <div className="section-panel">
         <label htmlFor="ticket_mensal" className="field-label">
-          {isPJ ? 'Ticket / Vale Refeição (R$)' : 'Ticket Mensal — VR/VA (R$)'}
+          {isPJ ? 'Ticket / Vale Refeição (R$)' : 'Ticket Mensal VR/VA (R$)'}
         </label>
         <p className="field-help">
           {isPJ
             ? 'Vale alimentação ou refeição pago pela empresa. Entra no saldo em conta.'
-            : 'Vale Refeição e/ou Alimentação recebido mensalmente. Não é tributado — entra direto no saldo disponível.'}
+            : 'Vale Refeição e/ou Alimentação recebido mensalmente. Não é tributado e entra direto no saldo disponível.'}
         </p>
         <MathInput
           id="ticket_mensal"
@@ -194,7 +194,7 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
           <span>Voltar</span>
         </button>
         <button type="button" className="btn-primary" onClick={onNext}>
-          <span>Próximo Passo</span>
+          <span>Próximo</span>
           <ArrowRightIcon size={16} />
         </button>
       </div>

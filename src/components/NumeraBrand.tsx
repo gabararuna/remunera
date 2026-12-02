@@ -117,6 +117,14 @@ export function ShieldCheckIcon({ size = 18 }: { size?: number }) {
   );
 }
 
+export function ChevronDownIcon({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  );
+}
+
 export type ThemeMode = 'dark' | 'light';
 
 export function TopBar({
@@ -124,7 +132,7 @@ export function TopBar({
   onToggleTheme,
   onBrandClick,
   step = 0,
-  totalSteps = 6,
+  totalSteps = 7,
   stepLabel = '',
 }: {
   theme: ThemeMode;
@@ -138,6 +146,29 @@ export function TopBar({
   const ariaLabel = theme === 'light' ? 'Mudar para tema Ônix (escuro)' : 'Mudar para tema Algodão Cru (claro)';
   const showSteps = step > 0 && step <= totalSteps;
 
+  const renderIndicator = () => (
+    <div className="topbar-step-indicator">
+      {Array.from({ length: totalSteps }, (_, idx) => {
+        const n = idx + 1;
+        const isDone = n < step;
+        const isActive = n === step;
+        const dotCls = isActive
+          ? 'topbar-step-dot topbar-step-dot--active'
+          : isDone
+          ? 'topbar-step-dot topbar-step-dot--done'
+          : 'topbar-step-dot';
+        return (
+          <div key={n} className="topbar-step-item">
+            <span className={dotCls} />
+            {n < totalSteps && (
+              <span className={`topbar-step-line ${isDone ? 'topbar-step-line--done' : ''}`} />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
     <header className="topbar glass-bar">
       <div className="topbar-inner">
@@ -147,7 +178,7 @@ export function TopBar({
             onClick={onBrandClick}
             disabled={step === 0}
             className={`topbar-brand ${step === 0 ? 'topbar-brand--static' : ''}`}
-            aria-label="Remunera — Ir para o início"
+            aria-label="Remunera, início"
           >
             <NumeraMark size={22} />
             <span className="wordmark topbar-brand-text">Remunera</span>
@@ -166,19 +197,8 @@ export function TopBar({
         </div>
 
         {showSteps && (
-          <div className="topbar-steps-desktop" aria-label={`Etapa ${step} de ${totalSteps}`}>
-            <div className="topbar-step-bars">
-              {Array.from({ length: totalSteps }, (_, idx) => {
-                const n = idx + 1;
-                const cls =
-                  n < step
-                    ? 'topbar-step-bar topbar-step-bar--done'
-                    : n === step
-                    ? 'topbar-step-bar topbar-step-bar--active'
-                    : 'topbar-step-bar';
-                return <span key={n} className={cls} />;
-              })}
-            </div>
+          <div className="topbar-steps-desktop" aria-label={`Passo ${step} de ${totalSteps}`}>
+            {renderIndicator()}
             {stepLabel && <span className="label-ui tone-muted">{stepLabel}</span>}
           </div>
         )}
@@ -196,19 +216,8 @@ export function TopBar({
       </div>
 
       {showSteps && (
-        <div className="topbar-steps-mobile">
-          <div className="topbar-step-bars">
-            {Array.from({ length: totalSteps }, (_, idx) => {
-              const n = idx + 1;
-              const cls =
-                n < step
-                  ? 'topbar-step-bar topbar-step-bar--done'
-                  : n === step
-                  ? 'topbar-step-bar topbar-step-bar--active'
-                  : 'topbar-step-bar';
-              return <span key={n} className={cls} />;
-            })}
-          </div>
+        <div className="topbar-steps-mobile" aria-label={`Passo ${step} de ${totalSteps}`}>
+          {renderIndicator()}
           {stepLabel && <span className="label-ui tone-muted">{stepLabel}</span>}
         </div>
       )}

@@ -15,7 +15,8 @@ import {
   type ThemeMode,
 } from './components/NumeraBrand';
 
-const STEP_LABELS = ['Período', 'Salário', 'Férias', 'Benefícios', 'Descontos', 'Rescisão'];
+const TOTAL_STEPS = 7;
+const STEP_LABELS = ['Premissas', 'Pagamento', 'Férias', 'Benefícios', 'Descontos', 'Rescisão', 'Resultado'];
 
 function getInitialTheme(): ThemeMode {
   if (typeof document !== 'undefined' && document.documentElement.classList.contains('light')) {
@@ -43,7 +44,7 @@ export default function App() {
 
   const nextStep = () => {
     setDirection(1);
-    setStep(s => Math.min(s + 1, 7));
+    setStep(s => Math.min(s + 1, TOTAL_STEPS));
   };
 
   const prevStep = () => {
@@ -78,7 +79,7 @@ export default function App() {
   }, [step]);
 
   const toggleTheme = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'));
-  const stepLabel = step > 0 && step <= 6 ? STEP_LABELS[step - 1] : '';
+  const stepLabel = step > 0 && step <= TOTAL_STEPS ? STEP_LABELS[step - 1] : '';
   const slideClass = direction > 0 ? 'animate-slide-forward' : 'animate-slide-backward';
 
   return (
@@ -88,7 +89,7 @@ export default function App() {
         onToggleTheme={toggleTheme}
         onBrandClick={restart}
         step={step}
-        totalSteps={6}
+        totalSteps={TOTAL_STEPS}
         stepLabel={stepLabel}
       />
 
@@ -108,8 +109,7 @@ export default function App() {
             <h1 className="wordmark welcome-title">Remunera</h1>
 
             <p className="welcome-subtitle">
-              Projete sua remuneração real — CLT, Pessoa Jurídica ou Servidor Público — com
-              transparência de encargos, benefícios e rescisão.
+              Calcule seu ganho líquido em CLT, PJ ou serviço público com impostos, benefícios e rescisão.
             </p>
 
             <button
@@ -123,29 +123,25 @@ export default function App() {
           </div>
         </section>
       ) : (
-        <div key={step} className={`app-shell ${step === 7 ? 'app-shell--dashboard' : 'app-shell--wizard'} ${slideClass}`}>
-          <header className="app-header animate-rise">
-            <div className="app-header-top">
-              <div>
-                <h1 className="app-header-title">
-                  {step === 7 ? 'Resultado da Projeção' : 'Configuração da Remuneração'}
-                </h1>
-                <p className="app-header-subtitle">
-                  {step === 7
-                    ? 'Visão consolidada do fluxo líquido, benefícios e encargos do período.'
-                    : 'Preencha suas premissas passo a passo para projetar sua remuneração real.'}
-                </p>
+        <div key={step} className={`app-shell ${step === TOTAL_STEPS ? 'app-shell--dashboard' : 'app-shell--wizard'} ${slideClass}`}>
+          {step === TOTAL_STEPS && (
+            <header className="app-header animate-rise">
+              <div className="app-header-top">
+                <div>
+                  <span className="label-ui tone-muted num" style={{ display: 'block', marginBottom: '0.4rem' }}>
+                    Passo 7 de 7
+                  </span>
+                  <h1 className="app-header-title">Resultado da projeção</h1>
+                  <p className="app-header-subtitle">
+                    Fluxo líquido mês a mês, benefícios e encargos do período.
+                  </p>
+                </div>
               </div>
-              {step < 7 && (
-                <span className="label-ui tone-muted num">
-                  Passo {step} de 6
-                </span>
-              )}
-            </div>
-          </header>
+            </header>
+          )}
 
-          <main className="animate-rise-delay">
-            {step === 1 && <PeriodoStep data={params} update={updateParam} onNext={nextStep} />}
+          <main>
+            {step === 1 && <PeriodoStep data={params} update={updateParam} onNext={nextStep} onBack={restart} />}
             {step === 2 && <SalarioStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}
             {step === 3 && <FeriasStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}
             {step === 4 && <BeneficiosStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}

@@ -48,6 +48,8 @@ html.dark,
   --c-warning-fg:  209 184 134;
   --c-info:        145 184 214; /* #91B8D6 Ardosia (9.46:1) */
   --c-info-fg:     145 184 214;
+  --c-series-real:    174 156 218; /* #AE9CDA Lavanda (8.3:1 vs #0A0A09) */
+  --c-series-real-fg: 174 156 218;
 
   /* Smoked Glass Surfaces */
   --glass-1-fill:   rgba(244, 243, 239, 0.02);
@@ -102,6 +104,8 @@ html.light,
   --c-warning-fg:  130 94 30;
   --c-info:        43 94 133;  /* #2B5E85 Ardosia (6.22:1) */
   --c-info-fg:     43 94 133;
+  --c-series-real:    102 74 168; /* #664AA8 Lavanda (6.1:1 vs #F4F3EF) */
+  --c-series-real-fg: 102 74 168;
 
   --glass-1-fill:   rgba(250, 249, 246, 0.60);
   --glass-1-stroke: rgba(10, 10, 9, 0.08);

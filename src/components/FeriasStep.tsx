@@ -43,15 +43,15 @@ export function FeriasStep({ data, update, onNext, onBack }: Props) {
   const showWarning = totalDiasProgramados !== diasNecessarios && data.ferias.length > 0;
 
   return (
-    <div className="glass-card animate-step-enter">
-      <span className="label-ui tone-muted num">Passo 03 · Férias</span>
-      <h2 className="step-heading">
-        {isPJ ? 'Planejamento de Recesso (PJ)' : 'Suas Férias'}
+    <div className="wizard-step">
+      <span className="label-ui tone-muted num wizard-eyebrow">Passo 3 de 7</span>
+      <h2 className="wizard-heading">
+        {isPJ ? <>Como será o seu <strong>recesso</strong>?</> : <>Como serão as suas <strong>férias</strong>?</>}
       </h2>
-      <p className="step-lead">
+      <p className="wizard-lead">
         {isPJ
-          ? 'Registre períodos previstos de recesso para organizar seu calendário operacional.'
-          : 'Configure venda de abono pecuniário e os períodos programados de férias.'}
+          ? 'Registre períodos de pausa para acompanhar os dias sem trabalho.'
+          : 'Configure a venda de abono pecuniário e os períodos programados.'}
       </p>
 
       {isPJ && (
@@ -59,7 +59,7 @@ export function FeriasStep({ data, update, onNext, onBack }: Props) {
           <AlertIcon size={18} />
           <div>
             <span className="callout-title">PJ não possui férias remuneradas por lei.</span>
-            Os períodos informados abaixo <em>não</em> geram receita de férias na projeção — apenas registram quando você não trabalhará. O pró-labore continuará sendo calculado normalmente.
+            Os períodos informados abaixo <em>não</em> geram receita de férias na projeção, apenas registram quando você não trabalhará. O pró-labore continuará sendo calculado normalmente.
           </div>
         </div>
       )}
@@ -156,7 +156,7 @@ export function FeriasStep({ data, update, onNext, onBack }: Props) {
           <span>Voltar</span>
         </button>
         <button type="button" className="btn-primary" onClick={onNext}>
-          <span>Próximo Passo</span>
+          <span>Próximo</span>
           <ArrowRightIcon size={16} />
         </button>
       </div>

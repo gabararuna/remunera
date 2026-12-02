@@ -82,31 +82,35 @@ export function ResultsDashboard({ data, onRestart }: Props) {
 
   const kpis = [
     {
-      label: 'Salário Líquido (1+2+3)',
+      label: 'Salário Líquido (4) · 1−2−3',
       value: totais.liquido,
       tone: 'warning',
+      cardClass: 'kpi-card--warning',
       dot: 'dot-warning',
       delay: '0ms',
     },
     {
-      label: 'Saldo em Conta (4+5)',
+      label: 'Saldo em Conta (6) · 4+5',
       value: totais.saldo_conta,
-      tone: 'neutral',
-      dot: 'dot-neutral',
+      tone: 'positive',
+      cardClass: 'kpi-card--positive',
+      dot: 'dot-positive',
       delay: '60ms',
     },
     {
-      label: 'Saldo Real (6+7)',
+      label: 'Saldo Real (8) · 6+7',
       value: totais.saldo_real,
-      tone: 'info',
-      dot: 'dot-info',
+      tone: 'real',
+      cardClass: 'kpi-card--real',
+      dot: 'dot-real',
       delay: '120ms',
     },
     {
-      label: 'Saldo Total (8+9)',
+      label: 'Saldo Total (10) · 8+9',
       value: totais.saldo_total,
-      tone: 'positive',
-      dot: 'dot-positive',
+      tone: 'info',
+      cardClass: 'kpi-card--info',
+      dot: 'dot-info',
       delay: '180ms',
     },
   ];
@@ -118,14 +122,14 @@ export function ResultsDashboard({ data, onRestart }: Props) {
         {kpis.map(kpi => (
           <div
             key={kpi.label}
-            className="kpi-card animate-card-reveal"
+            className={`kpi-card ${kpi.cardClass} animate-card-reveal`}
             style={{ animationDelay: kpi.delay }}
           >
             <div className="status-dot-wrap">
               <span className={`status-dot ${kpi.dot}`} aria-hidden="true" />
               <h3 className="label-ui tone-muted" style={{ margin: 0 }}>{kpi.label}</h3>
             </div>
-            <p className="kpi-value num">{formatBRL(kpi.value)}</p>
+            <p className={`kpi-value num tone-${kpi.tone}`}>{formatBRL(kpi.value)}</p>
             <span className="kpi-meta num">
               Média: {formatBRL(kpi.value / months)}/mês
             </span>
@@ -137,9 +141,9 @@ export function ResultsDashboard({ data, onRestart }: Props) {
       <div className="glass-card table-card animate-card-reveal" style={{ animationDelay: '220ms' }}>
         <div className="table-card-header">
           <div>
-            <span className="label-ui tone-muted">Cronograma Financeiro</span>
+            <span className="label-ui tone-muted">Extrato por mês</span>
             <h2 className="section-title num" style={{ marginTop: '0.25rem', marginBottom: 0 }}>
-              Projeção Timeline ({months} meses)
+              Projeção ({months} meses)
             </h2>
           </div>
           <span className={`tag-pill tag-pill--${regimeInfo.tone}`}>
@@ -154,15 +158,15 @@ export function ResultsDashboard({ data, onRestart }: Props) {
               <tr>
                 <th style={{ textAlign: 'left', minWidth: '150px' }}>Evento</th>
                 <th>Bruto (1)</th>
-                <th className="tone-negative">{impostoLabel} (2)</th>
-                <th className="tone-negative">Desc (3)</th>
-                <th className="tone-warning">Líquido (4)</th>
+                <th className="tone-negative col-negative">{impostoLabel} (2)</th>
+                <th className="tone-negative col-negative">Desc (3)</th>
+                <th className="tone-warning col-warning">Líquido (4)</th>
                 <th>Ticket (5)</th>
-                <th>Saldo Conta (6)</th>
+                <th className="tone-positive col-positive">Saldo Conta (6)</th>
                 <th>{saldoRealLabel} (7)</th>
-                <th className="tone-info">Saldo Real (8)</th>
+                <th className="tone-real col-real">Saldo Real (8)</th>
                 <th>Indiretos (9)</th>
-                <th className="tone-positive">Saldo Total (10)</th>
+                <th className="tone-info col-info">Saldo Total (10)</th>
               </tr>
             </thead>
             <tbody>
@@ -187,18 +191,18 @@ export function ResultsDashboard({ data, onRestart }: Props) {
                     </td>
                     <td>{formatBRL(r.bruto)}</td>
                     <td className="tone-negative" style={{ opacity: tributos > 0 ? 1 : 0.35 }}>
-                      {tributos > 0 ? `−${formatBRL(tributos)}` : '—'}
+                      {tributos > 0 ? `−${formatBRL(tributos)}` : '-'}
                     </td>
                     <td className="tone-negative" style={{ opacity: r.descontos > 0 ? 1 : 0.35 }}>
-                      {r.descontos > 0 ? `−${formatBRL(r.descontos)}` : '—'}
+                      {r.descontos > 0 ? `−${formatBRL(r.descontos)}` : '-'}
                     </td>
-                    <td className="tone-warning" style={{ fontWeight: 500 }}>{formatBRL(r.liquido)}</td>
+                    <td className="tone-warning col-warning" style={{ fontWeight: 500 }}>{formatBRL(r.liquido)}</td>
                     <td>{formatBRL(r.ticket)}</td>
-                    <td style={{ fontWeight: 500 }}>{formatBRL(saldo_conta)}</td>
+                    <td className="tone-positive col-positive" style={{ fontWeight: 500 }}>{formatBRL(saldo_conta)}</td>
                     <td>{formatBRL(r.previdencia + r.fgts)}</td>
-                    <td className="tone-info" style={{ fontWeight: 500 }}>{formatBRL(saldo_real)}</td>
+                    <td className="tone-real col-real" style={{ fontWeight: 500 }}>{formatBRL(saldo_real)}</td>
                     <td style={{ opacity: r.beneficios > 0 ? 1 : 0.35 }}>{formatBRL(r.beneficios)}</td>
-                    <td className="tone-positive" style={{ fontWeight: 500 }}>{formatBRL(saldo_total)}</td>
+                    <td className="tone-info col-info" style={{ fontWeight: 500 }}>{formatBRL(saldo_total)}</td>
                   </tr>
                 );
               })}
@@ -209,13 +213,13 @@ export function ResultsDashboard({ data, onRestart }: Props) {
                 <td>{formatBRL(totais.bruto)}</td>
                 <td className="tone-negative">−{formatBRL(totais.inss + totais.irrf)}</td>
                 <td className="tone-negative">−{formatBRL(totais.descontos)}</td>
-                <td className="tone-warning">{formatBRL(totais.liquido)}</td>
+                <td className="tone-warning col-warning">{formatBRL(totais.liquido)}</td>
                 <td>{formatBRL(totais.ticket)}</td>
-                <td>{formatBRL(totais.saldo_conta)}</td>
+                <td className="tone-positive col-positive">{formatBRL(totais.saldo_conta)}</td>
                 <td>{formatBRL(totais.previdencia + totais.fgts)}</td>
-                <td className="tone-info">{formatBRL(totais.saldo_real)}</td>
+                <td className="tone-real col-real">{formatBRL(totais.saldo_real)}</td>
                 <td>{formatBRL(totais.beneficios)}</td>
-                <td className="tone-positive">{formatBRL(totais.saldo_total)}</td>
+                <td className="tone-info col-info">{formatBRL(totais.saldo_total)}</td>
               </tr>
             </tfoot>
           </table>
@@ -301,10 +305,10 @@ export function ResultsDashboard({ data, onRestart }: Props) {
                     </td>
                     <td>{formatBRL(v.bruto)}</td>
                     <td className="tone-negative" style={{ opacity: v.inss > 0 ? 1 : 0.35 }}>
-                      {v.inss > 0 ? `−${formatBRL(v.inss)}` : '—'}
+                      {v.inss > 0 ? `−${formatBRL(v.inss)}` : '-'}
                     </td>
                     <td className="tone-negative" style={{ opacity: v.irrf > 0 ? 1 : 0.35 }}>
-                      {v.irrf > 0 ? `−${formatBRL(v.irrf)}` : '—'}
+                      {v.irrf > 0 ? `−${formatBRL(v.irrf)}` : '-'}
                     </td>
                     <td className={`tone-${tipoInfo.tone}`} style={{ fontWeight: 500 }}>
                       {formatBRL(v.liquido)}
@@ -347,7 +351,7 @@ export function ResultsDashboard({ data, onRestart }: Props) {
       <div style={{ display: 'flex', justifyContent: 'center', marginTop: '2.5rem' }}>
         <button type="button" className="btn-secondary" onClick={onRestart}>
           <ArrowLeftIcon size={16} />
-          <span>Refazer Simulação</span>
+          <span>Nova simulação</span>
         </button>
       </div>
     </div>

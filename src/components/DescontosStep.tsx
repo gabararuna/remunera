@@ -1,6 +1,6 @@
 import type { SalaryParams } from '../types';
 import { MathInput } from './MathInput';
-import { ArrowLeftIcon, ArrowRightIcon, InfoIcon, Switch } from './NumeraBrand';
+import { ArrowLeftIcon, ArrowRightIcon, ChevronDownIcon, InfoIcon, Switch } from './NumeraBrand';
 
 interface Props {
   data: SalaryParams;
@@ -15,13 +15,15 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
   const isServidor = data.regime_trabalho === 'servidor_federal' || isServidorEstadual;
 
   return (
-    <div className="glass-card animate-step-enter">
-      <span className="label-ui tone-muted num">Passo 05 · Descontos</span>
-      <h2 className="step-heading">Descontos e Dependentes</h2>
-      <p className="step-lead">
+    <div className="wizard-step">
+      <span className="label-ui tone-muted num wizard-eyebrow">Passo 5 de 7</span>
+      <h2 className="wizard-heading">
+        Quais <strong>descontos</strong> entram na folha?
+      </h2>
+      <p className="wizard-lead">
         {isPJ
-          ? 'Informe despesas fixas e contribuições previdenciárias. Elas impactam o resultado líquido mensal.'
-          : 'Informe descontos em folha, dependentes e previdência privada para calcular o IRRF corretamente.'}
+          ? 'Informe despesas fixas da empresa e contribuições ao INSS ou previdência.'
+          : 'Informe dependentes, coparticipação de planos e previdência privada para o cálculo do IRRF.'}
       </p>
 
       {/* Dependentes */}
@@ -45,16 +47,19 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
           <p className="field-help">
             Calculado sobre o pró-labore, limitado ao teto do RGPS (<span className="num">R$ 8.475,55</span>).
           </p>
-          <select
-            id="aliquota_inss_pj"
-            className="input-field num"
-            value={data.aliquota_inss_pj || 11}
-            onChange={(e) => update('aliquota_inss_pj', Number(e.target.value))}
-          >
-            <option value={5}>5% — MEI (apenas aposentadoria, sem auxílio-doença)</option>
-            <option value={11}>11% — Plano Simplificado (apenas aposentadoria)</option>
-            <option value={20}>20% — Plano Completo (cobertura total)</option>
-          </select>
+          <div className="select-wrap">
+            <select
+              id="aliquota_inss_pj"
+              className="input-field num"
+              value={data.aliquota_inss_pj || 11}
+              onChange={(e) => update('aliquota_inss_pj', Number(e.target.value))}
+            >
+              <option value={5}>5%: MEI (apenas aposentadoria, sem auxílio-doença)</option>
+              <option value={11}>11%: Plano Simplificado (apenas aposentadoria)</option>
+              <option value={20}>20%: Plano Completo (cobertura total)</option>
+            </select>
+            <ChevronDownIcon size={16} className="select-chevron" />
+          </div>
         </div>
       )}
 
@@ -63,7 +68,7 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
         <div className="section-panel">
           <label htmlFor="aliquota_rpps_estadual" className="field-label">Alíquota RPPS Estadual (%)</label>
           <p className="field-help">
-            Cada estado define sua própria alíquota. Referências comuns: RS <span className="num">11%</span>, SP <span className="num">11–14%</span>, RJ <span className="num">14%</span>, MG <span className="num">14%</span>.
+            Cada estado define sua própria alíquota. Referências comuns: RS <span className="num">11%</span>, SP <span className="num">11% a 14%</span>, RJ <span className="num">14%</span>, MG <span className="num">14%</span>.
           </p>
           <MathInput
             id="aliquota_rpps_estadual"
@@ -81,7 +86,7 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
           <div>
             <span className="callout-title">RPPS Federal calculado automaticamente</span>
             Alíquotas progressivas (EC 103/2019): <span className="num">7,5% · 9% · 12% · 14% · 16,5%</span>, aplicadas por faixa do vencimento.
-            Para servidores que ingressaram <strong>após fevereiro de 2013</strong>, o RPPS incide apenas até o teto do RGPS — o excedente é coberto pelo <strong>Funpresp</strong>.
+            Para servidores que ingressaram <strong>após fevereiro de 2013</strong>, o RPPS incide apenas até o teto do RGPS, e o excedente é coberto pelo <strong>Funpresp</strong>.
           </div>
         </div>
       )}
@@ -89,7 +94,7 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
       {/* Descontos fixos */}
       <div className="section-panel">
         <label htmlFor="outros_descontos" className="field-label">
-          {isPJ ? 'Despesas Fixas PJ (R$/mês)' : 'Desconto em Folha — Benefícios (R$/mês)'}
+          {isPJ ? 'Despesas Fixas PJ (R$/mês)' : 'Desconto em Folha de Benefícios (R$/mês)'}
         </label>
         <p className="field-help">
           {isPJ
@@ -149,7 +154,7 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
           <span>Voltar</span>
         </button>
         <button type="button" className="btn-primary" onClick={onNext}>
-          <span>Próximo Passo</span>
+          <span>Próximo</span>
           <ArrowRightIcon size={16} />
         </button>
       </div>

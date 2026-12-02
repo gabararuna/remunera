@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import type { RegimeTrabalho, SalaryParams } from '../types';
 import { MathInput } from './MathInput';
-import { ArrowRightIcon } from './NumeraBrand';
+import { ArrowLeftIcon, ArrowRightIcon } from './NumeraBrand';
 
 interface Props {
   data: SalaryParams;
   update: <K extends keyof SalaryParams>(k: K, v: SalaryParams[K]) => void;
   onNext: () => void;
+  onBack: () => void;
 }
 
 const REGIMES: { value: RegimeTrabalho; label: string; desc: string }[] = [
@@ -16,7 +17,7 @@ const REGIMES: { value: RegimeTrabalho; label: string; desc: string }[] = [
   { value: 'servidor_estadual', label: 'Servidor Estadual', desc: 'RPPS Estadual + 13º + Férias' },
 ];
 
-export function PeriodoStep({ data, update, onNext }: Props) {
+export function PeriodoStep({ data, update, onNext, onBack }: Props) {
   const regime = data.regime_trabalho || 'clt';
   const [inpcLabel, setInpcLabel] = useState<string | null>(null);
 
@@ -37,19 +38,18 @@ export function PeriodoStep({ data, update, onNext }: Props) {
   }, []);
 
   return (
-    <div className="glass-card animate-step-enter">
-      <span className="label-ui tone-muted num">Passo 01 · Premissas</span>
-      <h2 className="step-heading">Período e Premissas</h2>
-      <p className="step-lead">
-        Defina o regime de contratação, o horizonte da projeção e o salário base. Esses dados fundamentam todos os cálculos seguintes.
+    <div className="wizard-step">
+      <span className="label-ui tone-muted num wizard-eyebrow">Passo 1 de 7</span>
+      <h2 className="wizard-heading">
+        Qual o seu <strong>regime e salário</strong>?
+      </h2>
+      <p className="wizard-lead">
+        Escolha como você trabalha e informe o valor bruto inicial.
       </p>
 
       {/* Regime de trabalho */}
-      <div style={{ marginBottom: '1.75rem' }}>
+      <div style={{ marginBottom: '1.5rem' }}>
         <span className="field-label">Regime de trabalho</span>
-        <p className="field-help">
-          Cada regime tem regras próprias de tributação, encargos e benefícios legais.
-        </p>
         <div className="grid-2">
           {REGIMES.map(r => {
             const active = regime === r.value;
@@ -69,12 +69,30 @@ export function PeriodoStep({ data, update, onNext }: Props) {
         </div>
       </div>
 
+      {/* Salário base */}
+      <div className="section-panel">
+        <label htmlFor="salario_bruto" className="field-label">
+          {regime === 'pj' ? 'Pró-labore Bruto Inicial (R$)' : 'Salário Bruto Inicial (R$)'}
+        </label>
+        <p className="field-help">
+          {regime === 'pj'
+            ? 'Valor mensal do pró-labore. Aceita contas como 8356.82 ou 1,3*8356.82.'
+            : 'Valor bruto mensal conforme contrato. Aceita contas como 8356.82 ou 1,3*8356.82.'}
+        </p>
+        <MathInput
+          id="salario_bruto"
+          value={data.salario_bruto || 0}
+          onChange={(val) => update('salario_bruto', val)}
+          placeholder={regime === 'pj' ? 'Ex: 8356.82' : 'Ex: 8356.82 ou 1*8356.82'}
+        />
+      </div>
+
       {/* Data e horizonte */}
-      <div className="grid-2" style={{ marginBottom: '1.75rem' }}>
+      <div className="section-panel grid-2">
         <div>
-          <label htmlFor="data_inicio" className="field-label">Data Inicial da Projeção</label>
+          <label htmlFor="data_inicio" className="field-label">Início da Projeção</label>
           <p className="field-help">
-            A partir de quando você deseja projetar. Use o dia de hoje para ver a remuneração mais recente.
+            Primeiro mês considerado na simulação.
           </p>
           <input
             id="data_inicio"
@@ -87,7 +105,7 @@ export function PeriodoStep({ data, update, onNext }: Props) {
         <div>
           <label htmlFor="meses_projecao" className="field-label">Meses a Projetar</label>
           <p className="field-help">
-            Quantos meses à frente visualizar. Recomendamos <span className="num">12</span> meses para cobrir um ano fiscal.
+            Duração do cálculo (padrão <span className="num">12</span> meses).
           </p>
           <MathInput
             id="meses_projecao"
@@ -99,9 +117,9 @@ export function PeriodoStep({ data, update, onNext }: Props) {
       </div>
 
       {/* Previsão de aumento */}
-      <div className="section-panel">
+      <div className="section-panel" style={{ marginBottom: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
-          <h3 className="section-title" style={{ margin: 0 }}>Previsão de Aumento Salarial</h3>
+          <h3 className="section-title" style={{ margin: 0 }}>Reajuste Salarial</h3>
           {inpcLabel && (
             <span className="tag-pill tag-pill--positive num">
               {inpcLabel} · IBGE
@@ -109,11 +127,11 @@ export function PeriodoStep({ data, update, onNext }: Props) {
           )}
         </div>
         <p className="field-help">
-          Informe o percentual e o mês previsto caso exista reajuste. O percentual é preenchido com o INPC acumulado de 12 meses quando zerado.
+          Preencha se houver aumento previsto no período. Quando zerado, sugere o INPC acumulado de 12 meses.
         </p>
         <div className="grid-2">
           <div>
-            <label htmlFor="aumento_percentual" className="field-label">Percentual de Aumento (%)</label>
+            <label htmlFor="aumento_percentual" className="field-label">Aumento (%)</label>
             <MathInput
               id="aumento_percentual"
               value={data.aumento_percentual}
@@ -122,7 +140,7 @@ export function PeriodoStep({ data, update, onNext }: Props) {
             />
           </div>
           <div>
-            <label htmlFor="mes_aumento" className="field-label">Mês de Vigência</label>
+            <label htmlFor="mes_aumento" className="field-label">Mês do Reajuste</label>
             <input
               id="mes_aumento"
               type="month"
@@ -134,32 +152,18 @@ export function PeriodoStep({ data, update, onNext }: Props) {
         </div>
       </div>
 
-      {/* Salário base */}
-      <div>
-        <label htmlFor="salario_bruto" className="field-label">
-          {regime === 'pj' ? 'Pró-labore Bruto Inicial (R$)' : 'Salário / Vencimento Bruto Inicial (R$)'}
-        </label>
-        <p className="field-help">
-          {regime === 'pj'
-            ? 'Valor do pró-labore conforme contrato. Suporta expressões matemáticas como 8356.82 ou 1,3*8356.82.'
-            : 'Salário bruto conforme carteira ou contrato. Suporta expressões matemáticas como 8356.82 ou 1,3*8356.82.'}
-        </p>
-        <MathInput
-          id="salario_bruto"
-          value={data.salario_bruto || 0}
-          onChange={(val) => update('salario_bruto', val)}
-          placeholder={regime === 'pj' ? 'Ex: 8356.82' : 'Ex: 8356.82 ou 1*8356.82'}
-        />
-      </div>
-
-      <div className="step-actions step-actions--end">
+      <div className="step-actions">
+        <button type="button" className="btn-secondary" onClick={onBack}>
+          <ArrowLeftIcon size={16} />
+          <span>Voltar</span>
+        </button>
         <button
           type="button"
           className="btn-primary"
           onClick={onNext}
           disabled={!data.salario_bruto}
         >
-          <span>Próximo Passo</span>
+          <span>Próximo</span>
           <ArrowRightIcon size={16} />
         </button>
       </div>

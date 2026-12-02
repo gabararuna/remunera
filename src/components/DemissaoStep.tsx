@@ -66,11 +66,13 @@ export function DemissaoStep({ data, update, onNext, onBack }: Props) {
   const currentTipo = TIPO_LABELS[tipo];
 
   return (
-    <div className="glass-card animate-step-enter">
-      <span className="label-ui tone-muted num">Passo 06 · Encerramento</span>
-      <h2 className="step-heading">Simulação de Encerramento</h2>
-      <p className="step-lead">
-        Opcional — simule quanto você receberia em caso de encerramento do contrato.
+    <div className="wizard-step">
+      <span className="label-ui tone-muted num wizard-eyebrow">Passo 6 de 7</span>
+      <h2 className="wizard-heading">
+        Quer simular a <strong>rescisão</strong>?
+      </h2>
+      <p className="wizard-lead">
+        Opcional. Calcule as verbas caso o contrato seja encerrado durante o período.
       </p>
 
       {/* PJ: nota explicativa */}
@@ -92,13 +94,13 @@ export function DemissaoStep({ data, update, onNext, onBack }: Props) {
           <div>
             <span className="callout-title">Servidores Públicos Estáveis não têm rescisão CLT</span>
             {regime === 'servidor_federal'
-              ? 'Servidores federais efetivos possuem estabilidade após 3 anos (art. 41 CF). O desligamento ocorre por exoneração voluntária, aposentadoria ou processo administrativo disciplinar — sem as verbas rescisórias do regime CLT.'
+              ? 'Servidores federais efetivos possuem estabilidade após 3 anos (art. 41 CF). O desligamento ocorre por exoneração voluntária, aposentadoria ou processo administrativo disciplinar, sem as verbas rescisórias do regime CLT.'
               : 'Servidores estaduais efetivos possuem estabilidade constitucional. O desligamento ocorre por exoneração, aposentadoria ou processo administrativo, conforme o Estatuto do servidor do estado.'}
           </div>
         </div>
       )}
 
-      {/* Toggle + simulação de rescisão — visível apenas para CLT */}
+      {/* Toggle e simulação de rescisão para CLT */}
       {!naoAplicavel && (
         <>
           <div className="section-panel">
@@ -166,7 +168,7 @@ export function DemissaoStep({ data, update, onNext, onBack }: Props) {
                 <div className="section-panel" style={{ marginBottom: 0 }}>
                   <h3 className="section-title">Férias Proporcionais</h3>
                   <p className="field-help" style={{ marginBottom: 0 }}>
-                    <span className="num">{feriasAvos}</span> {feriasAvos === 1 ? 'avo' : 'avos'} — calculado automaticamente com base nas datas informadas.
+                    <span className="num">{feriasAvos}</span> {feriasAvos === 1 ? 'avo' : 'avos'}, calculado automaticamente com base nas datas informadas.
                   </p>
                 </div>
               )}
@@ -175,7 +177,7 @@ export function DemissaoStep({ data, update, onNext, onBack }: Props) {
               {isSemJustaCausa && data.data_admissao && data.data_demissao && (
                 <div className="section-panel" style={{ marginBottom: 0 }}>
                   <h3 className="section-title">
-                    Aviso Prévio — <span className="num">{diasAviso}</span> dias (Lei 12.506/2011)
+                    Aviso Prévio: <span className="num">{diasAviso}</span> dias (Lei 12.506/2011)
                   </h3>
                   <p className="field-help">
                     <span className="num">30</span> dias base + <span className="num">3</span> dias por ano completo trabalhado (máx. <span className="num">90</span> dias).
@@ -224,7 +226,7 @@ export function DemissaoStep({ data, update, onNext, onBack }: Props) {
               <div className={`callout callout--${currentTipo.tone}`} style={{ marginBottom: 0 }}>
                 <InfoIcon size={18} />
                 <div>
-                  <span className="callout-title">{currentTipo.label} — O que você recebe</span>
+                  <span className="callout-title">{currentTipo.label}: o que você recebe</span>
                   {isPedido && (
                     <ul style={{ paddingLeft: '1.25rem', lineHeight: 1.75 }}>
                       <li>Saldo de salário proporcional ao mês</li>
@@ -249,7 +251,7 @@ export function DemissaoStep({ data, update, onNext, onBack }: Props) {
                   {isSemJustaCausa && (
                     <ul style={{ paddingLeft: '1.25rem', lineHeight: 1.75 }}>
                       <li>Saldo de salário proporcional ao mês</li>
-                      <li>Aviso prévio indenizado (<span className="num">{diasAviso}</span> dias) — se indenizado</li>
+                      <li>Aviso prévio indenizado (<span className="num">{diasAviso}</span> dias), quando indenizado</li>
                       <li>Férias vencidas + 1/3 (se houver)</li>
                       <li>Férias proporcionais + 1/3</li>
                       <li>13º proporcional</li>
@@ -275,7 +277,7 @@ export function DemissaoStep({ data, update, onNext, onBack }: Props) {
           onClick={onNext}
           disabled={!canProceed}
         >
-          <span>Gerar Projeção</span>
+          <span>Ver resultado</span>
           <ArrowRightIcon size={16} />
         </button>
       </div>

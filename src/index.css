@@ -132,22 +132,22 @@ select:focus-visible {
 @keyframes numera-slide-forward {
   from {
     opacity: 0;
-    transform: translateX(32px);
+    transform: translateX(28px) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0) scale(1);
   }
 }
 
 @keyframes numera-slide-backward {
   from {
     opacity: 0;
-    transform: translateX(-32px);
+    transform: translateX(-28px) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0) scale(1);
   }
 }
 
@@ -162,16 +162,27 @@ select:focus-visible {
   }
 }
 
+@keyframes numera-field-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .animate-step-enter {
   animation: numera-step-enter 0.42s var(--ease-numera) both;
 }
 
 .animate-slide-forward {
-  animation: numera-slide-forward 0.34s var(--ease-numera) both;
+  animation: numera-slide-forward 0.36s var(--ease-numera) both;
 }
 
 .animate-slide-backward {
-  animation: numera-slide-backward 0.34s var(--ease-numera) both;
+  animation: numera-slide-backward 0.36s var(--ease-numera) both;
 }
 
 .animate-rise {
@@ -184,6 +195,33 @@ select:focus-visible {
 
 .animate-card-reveal {
   animation: numera-card-reveal 0.48s var(--ease-numera) both;
+}
+
+.wizard-step > * {
+  animation: numera-field-reveal 0.44s var(--ease-numera) both;
+}
+
+.wizard-step > *:nth-child(1)  { animation-delay: 0ms; }
+.wizard-step > *:nth-child(2)  { animation-delay: 45ms; }
+.wizard-step > *:nth-child(3)  { animation-delay: 90ms; }
+.wizard-step > *:nth-child(4)  { animation-delay: 135ms; }
+.wizard-step > *:nth-child(5)  { animation-delay: 180ms; }
+.wizard-step > *:nth-child(6)  { animation-delay: 225ms; }
+.wizard-step > *:nth-child(7)  { animation-delay: 270ms; }
+.wizard-step > *:nth-child(8)  { animation-delay: 315ms; }
+.wizard-step > *:nth-child(9)  { animation-delay: 360ms; }
+.wizard-step > *:nth-child(10) { animation-delay: 405ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-step-enter,
+  .animate-slide-forward,
+  .animate-slide-backward,
+  .animate-rise,
+  .animate-rise-delay,
+  .animate-card-reveal,
+  .wizard-step > * {
+    animation: none !important;
+  }
 }
 
 .numera-mark-ne {
