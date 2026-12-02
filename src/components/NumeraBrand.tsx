@@ -121,50 +121,95 @@ export function TopBar({
   theme,
   onToggleTheme,
   onBrandClick,
+  step = 0,
+  totalSteps = 6,
+  stepLabel = '',
 }: {
   theme: ThemeMode;
   onToggleTheme: () => void;
   onBrandClick?: () => void;
+  step?: number;
+  totalSteps?: number;
+  stepLabel?: string;
 }) {
   const nextLabel = theme === 'light' ? 'Ônix' : 'Algodão';
   const ariaLabel = theme === 'light' ? 'Mudar para tema Ônix (escuro)' : 'Mudar para tema Algodão Cru (claro)';
+  const showSteps = step > 0 && step <= totalSteps;
 
   return (
     <header className="topbar glass-bar">
       <div className="topbar-inner">
-        <button
-          type="button"
-          onClick={onBrandClick}
-          className="topbar-brand"
-          aria-label="Remunera — Ir para o início"
-        >
-          <NumeraMark size={24} />
-          <span className="wordmark topbar-brand-text">Remunera</span>
-        </button>
+        <div className="topbar-left">
+          <button
+            type="button"
+            onClick={onBrandClick}
+            disabled={step === 0}
+            className={`topbar-brand ${step === 0 ? 'topbar-brand--static' : ''}`}
+            aria-label="Remunera — Ir para o início"
+          >
+            <NumeraMark size={22} />
+            <span className="wordmark topbar-brand-text">Remunera</span>
+          </button>
 
-        <div className="topbar-actions">
+          <span className="topbar-divider" aria-hidden="true" />
+
           <a
             href="https://gruponumera.com"
             target="_blank"
             rel="noopener noreferrer"
             className="topbar-endorsement"
           >
-            <span className="topbar-endorsement-prefix">Um app</span>
-            <span>Numera</span>
+            Por Numera
           </a>
-
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={ariaLabel}
-            title={ariaLabel}
-            className="theme-toggle-btn"
-          >
-            {theme === 'light' ? <MoonIcon size={14} /> : <SunIcon size={14} />}
-            <span>{nextLabel}</span>
-          </button>
         </div>
+
+        {showSteps && (
+          <div className="topbar-steps-desktop" aria-label={`Etapa ${step} de ${totalSteps}`}>
+            <div className="topbar-step-bars">
+              {Array.from({ length: totalSteps }, (_, idx) => {
+                const n = idx + 1;
+                const cls =
+                  n < step
+                    ? 'topbar-step-bar topbar-step-bar--done'
+                    : n === step
+                    ? 'topbar-step-bar topbar-step-bar--active'
+                    : 'topbar-step-bar';
+                return <span key={n} className={cls} />;
+              })}
+            </div>
+            {stepLabel && <span className="label-ui tone-muted">{stepLabel}</span>}
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={ariaLabel}
+          title={ariaLabel}
+          className="theme-toggle-btn"
+        >
+          {theme === 'light' ? <MoonIcon size={14} /> : <SunIcon size={14} />}
+          <span>{nextLabel}</span>
+        </button>
       </div>
+
+      {showSteps && (
+        <div className="topbar-steps-mobile">
+          <div className="topbar-step-bars">
+            {Array.from({ length: totalSteps }, (_, idx) => {
+              const n = idx + 1;
+              const cls =
+                n < step
+                  ? 'topbar-step-bar topbar-step-bar--done'
+                  : n === step
+                  ? 'topbar-step-bar topbar-step-bar--active'
+                  : 'topbar-step-bar';
+              return <span key={n} className={cls} />;
+            })}
+          </div>
+          {stepLabel && <span className="label-ui tone-muted">{stepLabel}</span>}
+        </div>
+      )}
     </header>
   );
 }

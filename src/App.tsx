@@ -15,6 +15,8 @@ import {
   type ThemeMode,
 } from './components/NumeraBrand';
 
+const STEP_LABELS = ['Período', 'Salário', 'Férias', 'Benefícios', 'Descontos', 'Rescisão'];
+
 function getInitialTheme(): ThemeMode {
   if (typeof document !== 'undefined' && document.documentElement.classList.contains('light')) {
     return 'light';
@@ -48,28 +50,37 @@ export default function App() {
   }, [theme]);
 
   const toggleTheme = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'));
+  const stepLabel = step > 0 && step <= 6 ? STEP_LABELS[step - 1] : '';
 
   return (
     <div className="app-root">
-      <TopBar theme={theme} onToggleTheme={toggleTheme} onBrandClick={restart} />
+      <TopBar
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onBrandClick={restart}
+        step={step}
+        totalSteps={6}
+        stepLabel={stepLabel}
+      />
 
       {step === 0 ? (
-        <main className="welcome-screen hero-grid-bg">
-          <div className="welcome-bg-vignette" aria-hidden="true" />
+        <section className="welcome-screen">
+          <div className="hero-grid-bg" aria-hidden="true" />
 
           <div className="welcome-content animate-step-enter">
             <div className="welcome-mark-wrap glass-2">
               <NumeraMark size={36} animated />
             </div>
 
-            <span className="label-ui welcome-eyebrow">
-              Ecossistema Numera · Projeção Financeira
-            </span>
+            <p className="label-ui welcome-eyebrow">
+              Calculadora de Remuneração
+            </p>
 
             <h1 className="wordmark welcome-title">Remunera</h1>
 
             <p className="welcome-subtitle">
-              Projete sua remuneração real — CLT, Pessoa Jurídica ou Servidor Público — com transparência de encargos, benefícios e rescisão.
+              Projete sua remuneração real — CLT, Pessoa Jurídica ou Servidor Público — com
+              transparência de encargos, benefícios e rescisão.
             </p>
 
             <button
@@ -77,17 +88,11 @@ export default function App() {
               onClick={nextStep}
               className="btn-primary welcome-cta"
             >
-              <span>Iniciar Simulação</span>
+              <span>Começar</span>
               <ArrowRightIcon size={16} />
             </button>
-
-            <div className="welcome-pillars" aria-label="Recursos inclusos">
-              <span className="welcome-pillar">CLT · PJ · RPPS</span>
-              <span className="welcome-pillar">INSS · IRRF · FGTS</span>
-              <span className="welcome-pillar">Timeline & Rescisão</span>
-            </div>
           </div>
-        </main>
+        </section>
       ) : (
         <div className={`app-shell ${step === 7 ? 'app-shell--dashboard' : 'app-shell--wizard'}`}>
           <header className="app-header animate-step-enter">
@@ -108,22 +113,6 @@ export default function App() {
                 </span>
               )}
             </div>
-
-            {step < 7 && (
-              <div className="step-progress-wrap" aria-label={`Progresso: passo ${step} de 6`}>
-                <div className="step-progress-track">
-                  {[1, 2, 3, 4, 5, 6].map(s => {
-                    const cls =
-                      s < step
-                        ? 'step-progress-segment step-progress-segment--done'
-                        : s === step
-                        ? 'step-progress-segment step-progress-segment--active'
-                        : 'step-progress-segment';
-                    return <div key={s} className={cls} />;
-                  })}
-                </div>
-              </div>
-            )}
           </header>
 
           <main>
@@ -137,6 +126,20 @@ export default function App() {
           </main>
         </div>
       )}
+
+      <footer className="numera-footer">
+        <div className="numera-footer-inner">
+          <span>Remunera · Por Numera</span>
+          <a
+            href="https://gruponumera.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="numera-footer-domain"
+          >
+            gruponumera.com
+          </a>
+        </div>
+      </footer>
     </div>
   );
 }
