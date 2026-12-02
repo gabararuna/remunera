@@ -8,10 +8,12 @@ const ORIGIN_SW =
 export function NumeraMark({
   size = 24,
   animated = false,
+  interactive = false,
   className = '',
 }: {
   size?: number;
   animated?: boolean;
+  interactive?: boolean;
   className?: string;
 }) {
   return (
@@ -20,7 +22,7 @@ export function NumeraMark({
       height={size}
       viewBox="0 0 64 64"
       fill="none"
-      className={className}
+      className={`${interactive ? 'numera-mark-interactive ' : ''}${className}`.trim()}
       aria-hidden="true"
     >
       <path

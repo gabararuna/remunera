@@ -27,11 +27,35 @@ function getInitialTheme(): ThemeMode {
 export default function App() {
   const { params, updateParam } = useSalaryForm();
   const [step, setStep] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [isExitingWelcome, setIsExitingWelcome] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
-  const nextStep = () => setStep(s => Math.min(s + 1, 7));
-  const prevStep = () => setStep(s => Math.max(s - 1, 1));
-  const restart = () => setStep(0);
+  const startFromWelcome = () => {
+    if (isExitingWelcome) return;
+    setDirection(1);
+    setIsExitingWelcome(true);
+    window.setTimeout(() => {
+      setIsExitingWelcome(false);
+      setStep(1);
+    }, 220);
+  };
+
+  const nextStep = () => {
+    setDirection(1);
+    setStep(s => Math.min(s + 1, 7));
+  };
+
+  const prevStep = () => {
+    setDirection(-1);
+    setStep(s => Math.max(s - 1, 1));
+  };
+
+  const restart = () => {
+    setDirection(-1);
+    setIsExitingWelcome(false);
+    setStep(0);
+  };
 
   useEffect(() => {
     const root = document.documentElement;
@@ -49,8 +73,13 @@ export default function App() {
     }
   }, [theme]);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [step]);
+
   const toggleTheme = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'));
   const stepLabel = step > 0 && step <= 6 ? STEP_LABELS[step - 1] : '';
+  const slideClass = direction > 0 ? 'animate-slide-forward' : 'animate-slide-backward';
 
   return (
     <div className="app-root">
@@ -64,12 +93,12 @@ export default function App() {
       />
 
       {step === 0 ? (
-        <section className="welcome-screen">
+        <section className={`welcome-screen ${isExitingWelcome ? 'welcome-screen--exiting' : slideClass}`}>
           <div className="hero-grid-bg" aria-hidden="true" />
 
-          <div className="welcome-content animate-step-enter">
-            <div className="welcome-mark-wrap glass-2">
-              <NumeraMark size={36} animated />
+          <div className="welcome-content">
+            <div className="welcome-mark-wrap">
+              <NumeraMark size={52} animated interactive />
             </div>
 
             <p className="label-ui welcome-eyebrow">
@@ -85,7 +114,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={nextStep}
+              onClick={startFromWelcome}
               className="btn-primary welcome-cta"
             >
               <span>Começar</span>
@@ -94,8 +123,8 @@ export default function App() {
           </div>
         </section>
       ) : (
-        <div className={`app-shell ${step === 7 ? 'app-shell--dashboard' : 'app-shell--wizard'}`}>
-          <header className="app-header animate-step-enter">
+        <div key={step} className={`app-shell ${step === 7 ? 'app-shell--dashboard' : 'app-shell--wizard'} ${slideClass}`}>
+          <header className="app-header animate-rise">
             <div className="app-header-top">
               <div>
                 <h1 className="app-header-title">
@@ -115,7 +144,7 @@ export default function App() {
             </div>
           </header>
 
-          <main>
+          <main className="animate-rise-delay">
             {step === 1 && <PeriodoStep data={params} update={updateParam} onNext={nextStep} />}
             {step === 2 && <SalarioStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}
             {step === 3 && <FeriasStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}

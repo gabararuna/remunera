@@ -129,8 +129,57 @@ select:focus-visible {
   }
 }
 
+@keyframes numera-slide-forward {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes numera-slide-backward {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes numera-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .animate-step-enter {
   animation: numera-step-enter 0.42s var(--ease-numera) both;
+}
+
+.animate-slide-forward {
+  animation: numera-slide-forward 0.34s var(--ease-numera) both;
+}
+
+.animate-slide-backward {
+  animation: numera-slide-backward 0.34s var(--ease-numera) both;
+}
+
+.animate-rise {
+  animation: numera-rise 0.44s var(--ease-numera) both;
+}
+
+.animate-rise-delay {
+  animation: numera-rise 0.44s var(--ease-numera) 0.08s both;
 }
 
 .animate-card-reveal {
@@ -139,10 +188,20 @@ select:focus-visible {
 
 .numera-mark-ne {
   animation: numera-origin-ne 0.68s var(--ease-numera) both;
+  transition: transform 0.28s var(--ease-numera);
 }
 
 .numera-mark-sw {
   animation: numera-origin-sw 0.68s var(--ease-numera) 0.06s both;
+  transition: transform 0.28s var(--ease-numera);
+}
+
+.numera-mark-interactive:hover .numera-mark-ne {
+  transform: translate(1.5px, -1.5px);
+}
+
+.numera-mark-interactive:hover .numera-mark-sw {
+  transform: translate(-1.5px, 1.5px);
 }
 
 /* Scrollbar Styling */

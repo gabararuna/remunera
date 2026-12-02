@@ -8,6 +8,7 @@
   flex-direction: column;
   background-color: rgb(var(--c-canvas));
   color: rgb(var(--c-fg));
+  overflow-x: hidden;
 }
 
 /* Persistent TopBar */
@@ -191,6 +192,13 @@
   overflow: hidden;
   background-color: rgb(var(--c-canvas));
   padding: 4rem 1.5rem;
+  transition: opacity 0.24s var(--ease-numera), transform 0.24s var(--ease-numera);
+}
+
+.welcome-screen--exiting {
+  opacity: 0;
+  transform: translateX(-32px);
+  pointer-events: none;
 }
 
 .welcome-content {
@@ -206,13 +214,10 @@
 }
 
 .welcome-mark-wrap {
-  width: 64px;
-  height: 64px;
-  border-radius: var(--r-card);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
   color: rgb(var(--c-fg));
 }
 
