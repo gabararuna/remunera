@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import './App.css';
 import { useSalaryForm } from './hooks/useSalaryForm';
 import { PeriodoStep } from './components/PeriodoStep';
 import { SalarioStep } from './components/SalarioStep';
@@ -7,108 +8,135 @@ import { BeneficiosStep } from './components/BeneficiosStep';
 import { DescontosStep } from './components/DescontosStep';
 import { DemissaoStep } from './components/DemissaoStep';
 import { ResultsDashboard } from './components/ResultsDashboard';
+import {
+  ArrowRightIcon,
+  NumeraMark,
+  TopBar,
+  type ThemeMode,
+} from './components/NumeraBrand';
+
+function getInitialTheme(): ThemeMode {
+  if (typeof document !== 'undefined' && document.documentElement.classList.contains('light')) {
+    return 'light';
+  }
+  return 'dark';
+}
 
 export default function App() {
   const { params, updateParam } = useSalaryForm();
   const [step, setStep] = useState(0);
-  const [mouse, setMouse] = useState({ x: 0.5, y: 0.5 });
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
   const nextStep = () => setStep(s => Math.min(s + 1, 7));
   const prevStep = () => setStep(s => Math.max(s - 1, 1));
   const restart = () => setStep(0);
 
   useEffect(() => {
-    if (step !== 0) return;
-    const onMove = (e: MouseEvent) => setMouse({
-      x: e.clientX / window.innerWidth,
-      y: e.clientY / window.innerHeight,
-    });
-    window.addEventListener('mousemove', onMove);
-    return () => window.removeEventListener('mousemove', onMove);
-  }, [step]);
+    const root = document.documentElement;
+    root.classList.remove('light', 'dark');
+    root.classList.add(theme);
+    root.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('numera-theme', theme);
+    } catch {
+      // ignore storage errors
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', theme === 'light' ? '#F4F3EF' : '#0A0A09');
+    }
+  }, [theme]);
 
-  if (step === 0) {
-    return (
-      <div className="welcome-screen">
-        <div className="welcome-bg">
-          <div className="welcome-bg-gradient" />
-          <div className="welcome-bg-grid" />
-        </div>
-
-        <div
-          className="welcome-orb"
-          style={{
-            left: `${mouse.x * 100}%`,
-            top: `${mouse.y * 100}%`,
-          }}
-        />
-
-        <div className="welcome-content">
-          <a
-            href="https://www.gruponumera.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="welcome-badge"
-          >
-            Desenvolvido por Numera
-          </a>
-
-          <h1 className="shimmer-teal welcome-title">Remunera</h1>
-
-          <p className="welcome-subtitle">
-            Projete sua remuneração real — CLT, PJ ou Servidor Público.
-          </p>
-
-          <button onClick={nextStep} className="btn-primary welcome-cta">
-            Iniciar →
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const toggleTheme = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'));
 
   return (
-    <>
-      <div className="orb-container" />
-      <div style={{ maxWidth: step === 7 ? '1200px' : '800px', width: '100%', margin: '0 auto', padding: step === 7 ? '2rem 2rem' : '2rem 1rem', transition: 'max-width 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)', boxSizing: 'border-box', position: 'relative', zIndex: 1 }}>
-        <header style={{ textAlign: 'center', marginBottom: '3rem', marginTop: '2rem' }} className="animate-fade-in">
-          <a href="https://www.gruponumera.com/" target="_blank" rel="noopener noreferrer" className="author-btn" style={{ marginBottom: '2rem' }}>
-            Desenvolvido por Numera
-          </a>
-          <h1 className="shimmer-text" style={{ fontSize: 'clamp(2rem, 5vw, 2.8rem)', fontWeight: 500, letterSpacing: '-0.01em', marginBottom: '0.5rem' }}>
-            Remunera
-          </h1>
-          <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.875rem', fontWeight: 300, letterSpacing: '0.025em', lineHeight: '1.6' }}>Projete sua remuneração real de forma inteligente</p>
+    <div className="app-root">
+      <TopBar theme={theme} onToggleTheme={toggleTheme} onBrandClick={restart} />
 
-          {step < 7 && (
-            <div style={{ marginTop: '2.5rem', display: 'flex', justifyContent: 'center', gap: '10px' }}>
-              {[1, 2, 3, 4, 5, 6].map(s => (
-                <div
-                  key={s}
-                  style={{
-                    width: '48px',
-                    height: '4px',
-                    borderRadius: '2px',
-                    background: s <= step ? 'var(--accent-color)' : 'rgba(255,255,255,0.08)',
-                    boxShadow: s <= step ? '0 0 15px rgba(0, 191, 165, 0.3)' : 'none',
-                    transition: 'all 0.4s ease'
-                  }}
-                />
-              ))}
+      {step === 0 ? (
+        <main className="welcome-screen hero-grid-bg">
+          <div className="welcome-bg-vignette" aria-hidden="true" />
+
+          <div className="welcome-content animate-step-enter">
+            <div className="welcome-mark-wrap glass-2">
+              <NumeraMark size={36} animated />
             </div>
-          )}
-        </header>
 
-        <main style={{ minHeight: '400px', paddingBottom: '4rem' }}>
-          {step === 1 && <PeriodoStep data={params} update={updateParam} onNext={nextStep} />}
-          {step === 2 && <SalarioStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}
-          {step === 3 && <FeriasStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}
-          {step === 4 && <BeneficiosStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}
-          {step === 5 && <DescontosStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}
-          {step === 6 && <DemissaoStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}
-          {step === 7 && <ResultsDashboard data={params} onRestart={restart} />}
+            <span className="label-ui welcome-eyebrow">
+              Ecossistema Numera · Projeção Financeira
+            </span>
+
+            <h1 className="wordmark welcome-title">Remunera</h1>
+
+            <p className="welcome-subtitle">
+              Projete sua remuneração real — CLT, Pessoa Jurídica ou Servidor Público — com transparência de encargos, benefícios e rescisão.
+            </p>
+
+            <button
+              type="button"
+              onClick={nextStep}
+              className="btn-primary welcome-cta"
+            >
+              <span>Iniciar Simulação</span>
+              <ArrowRightIcon size={16} />
+            </button>
+
+            <div className="welcome-pillars" aria-label="Recursos inclusos">
+              <span className="welcome-pillar">CLT · PJ · RPPS</span>
+              <span className="welcome-pillar">INSS · IRRF · FGTS</span>
+              <span className="welcome-pillar">Timeline & Rescisão</span>
+            </div>
+          </div>
         </main>
-      </div>
-    </>
+      ) : (
+        <div className={`app-shell ${step === 7 ? 'app-shell--dashboard' : 'app-shell--wizard'}`}>
+          <header className="app-header animate-step-enter">
+            <div className="app-header-top">
+              <div>
+                <h1 className="app-header-title">
+                  {step === 7 ? 'Resultado da Projeção' : 'Configuração da Remuneração'}
+                </h1>
+                <p className="app-header-subtitle">
+                  {step === 7
+                    ? 'Visão consolidada do fluxo líquido, benefícios e encargos do período.'
+                    : 'Preencha suas premissas passo a passo para projetar sua remuneração real.'}
+                </p>
+              </div>
+              {step < 7 && (
+                <span className="label-ui tone-muted num">
+                  Passo {step} de 6
+                </span>
+              )}
+            </div>
+
+            {step < 7 && (
+              <div className="step-progress-wrap" aria-label={`Progresso: passo ${step} de 6`}>
+                <div className="step-progress-track">
+                  {[1, 2, 3, 4, 5, 6].map(s => {
+                    const cls =
+                      s < step
+                        ? 'step-progress-segment step-progress-segment--done'
+                        : s === step
+                        ? 'step-progress-segment step-progress-segment--active'
+                        : 'step-progress-segment';
+                    return <div key={s} className={cls} />;
+                  })}
+                </div>
+              </div>
+            )}
+          </header>
+
+          <main>
+            {step === 1 && <PeriodoStep data={params} update={updateParam} onNext={nextStep} />}
+            {step === 2 && <SalarioStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}
+            {step === 3 && <FeriasStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}
+            {step === 4 && <BeneficiosStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}
+            {step === 5 && <DescontosStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}
+            {step === 6 && <DemissaoStep data={params} update={updateParam} onNext={nextStep} onBack={prevStep} />}
+            {step === 7 && <ResultsDashboard data={params} onRestart={restart} />}
+          </main>
+        </div>
+      )}
+    </div>
   );
 }

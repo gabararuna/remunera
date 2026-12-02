@@ -1,5 +1,6 @@
 import type { SalaryParams } from '../types';
 import { MathInput } from './MathInput';
+import { ArrowLeftIcon, ArrowRightIcon } from './NumeraBrand';
 
 interface Props {
   data: SalaryParams;
@@ -12,8 +13,16 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
   const isPJ = data.regime_trabalho === 'pj';
   const isServidor = data.regime_trabalho === 'servidor_federal' || data.regime_trabalho === 'servidor_estadual';
 
-  const plrLabel = isPJ ? 'Distribuição Extra / Bônus (R$)' : isServidor ? 'Gratificação Extraordinária (R$)' : 'Valor Bruto da PLR (R$)';
-  const plrDateLabel = isPJ ? 'Data da Distribuição Extra' : isServidor ? 'Data da Gratificação' : 'Data de Pagamento da PLR';
+  const plrLabel = isPJ
+    ? 'Distribuição Extra / Bônus (R$)'
+    : isServidor
+    ? 'Gratificação Extraordinária (R$)'
+    : 'Valor Bruto da PLR (R$)';
+  const plrDateLabel = isPJ
+    ? 'Data da Distribuição Extra'
+    : isServidor
+    ? 'Data da Gratificação'
+    : 'Data de Pagamento da PLR';
   const plrNote = isPJ
     ? 'Distribuição adicional de lucros em data específica. Isenta de IR no Simples Nacional.'
     : isServidor
@@ -21,11 +30,12 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
     : 'Participação nos Lucros e Resultados tributada por tabela própria mais favorável que o IRRF mensal.';
 
   return (
-    <div className="glass-card animate-fade-in">
-      <h2 style={{ marginBottom: '0.4rem', color: 'var(--accent-color)', fontSize: '1.15rem', fontWeight: 500 }}>
-        Passo 4: {isPJ ? 'Benefícios e Distribuição de Lucros' : 'Benefícios e PLR'}
+    <div className="glass-card animate-step-enter">
+      <span className="label-ui tone-muted num">Passo 04 · Benefícios</span>
+      <h2 className="step-heading">
+        {isPJ ? 'Benefícios e Distribuição de Lucros' : 'Benefícios e PLR'}
       </h2>
-      <p style={{ marginBottom: '1.75rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+      <p className="step-lead">
         {isPJ
           ? 'Informe os benefícios recebidos via empresa. Eles entram no cálculo da remuneração total.'
           : 'Informe tickets, PLR e planos custeados pela empresa. Eles compõem sua remuneração total além do salário.'}
@@ -33,12 +43,13 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
 
       {/* PJ: Distribuição de lucros mensal */}
       {isPJ && (
-        <div style={{ marginBottom: '2rem', padding: '1.5rem', background: 'rgba(0,191,165,0.04)', borderRadius: '16px', border: '1px solid rgba(0,191,165,0.12)' }}>
-          <label className="field-label">Distribuição de Lucros Mensal (R$)</label>
-          <p style={{ marginBottom: '0.75rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+        <div className="section-panel section-panel--elevated">
+          <label htmlFor="distribuicao_lucros" className="field-label">Distribuição de Lucros Mensal (R$)</label>
+          <p className="field-help">
             Valor que você distribui mensalmente como lucro para si. Isento de IR no Simples Nacional.
           </p>
           <MathInput
+            id="distribuicao_lucros"
             value={data.distribuicao_lucros || 0}
             onChange={(val) => update('distribuicao_lucros', val)}
             placeholder="Ex: 8000.00"
@@ -47,14 +58,17 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
       )}
 
       {/* Ticket mensal */}
-      <div style={{ marginBottom: '2rem', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
-        <label className="field-label">{isPJ ? 'Ticket / Vale Refeição (R$)' : 'Ticket Mensal — VR/VA (R$)'}</label>
-        <p style={{ marginBottom: '0.6rem', fontSize: '0.78rem', color: 'var(--text-secondary)', opacity: 0.75 }}>
+      <div className="section-panel">
+        <label htmlFor="ticket_mensal" className="field-label">
+          {isPJ ? 'Ticket / Vale Refeição (R$)' : 'Ticket Mensal — VR/VA (R$)'}
+        </label>
+        <p className="field-help">
           {isPJ
             ? 'Vale alimentação ou refeição pago pela empresa. Entra no saldo em conta.'
             : 'Vale Refeição e/ou Alimentação recebido mensalmente. Não é tributado — entra direto no saldo disponível.'}
         </p>
         <MathInput
+          id="ticket_mensal"
           value={data.ticket_mensal || 0}
           onChange={(val) => update('ticket_mensal', val)}
           placeholder="Ex: 1510.51"
@@ -63,30 +77,32 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
 
       {/* Ticket natal e PLR (não-PJ) */}
       {!isPJ && (
-        <div style={{ marginBottom: '2rem', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
-          <label className="field-label" style={{ fontSize: '0.85rem', color: 'var(--accent-color)', marginBottom: '1rem', display: 'block' }}>
+        <div className="section-panel">
+          <h3 className="section-title" style={{ marginBottom: '0.85rem' }}>
             {isServidor ? 'Benefícios Anuais' : 'Ticket de Natal'}
-          </label>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+          </h3>
+          <div className="grid-2">
             <div>
-              <label className="field-label">Valor do Ticket de Natal (R$)</label>
-              <p style={{ marginBottom: '0.6rem', fontSize: '0.78rem', color: 'var(--text-secondary)', opacity: 0.75 }}>
+              <label htmlFor="ticket_anual" className="field-label">Valor do Ticket de Natal (R$)</label>
+              <p className="field-help">
                 {isServidor ? 'Cesta ou cartão de natal, se houver.' : 'Cesta de natal fornecida pela empresa. Não tributado.'}
               </p>
               <MathInput
+                id="ticket_anual"
                 value={data.ticket_anual || 0}
                 onChange={(val) => update('ticket_anual', val)}
                 placeholder="Ex: 1943.90"
               />
             </div>
             <div>
-              <label className="field-label">Data do Ticket de Natal</label>
-              <p style={{ marginBottom: '0.6rem', fontSize: '0.78rem', color: 'var(--text-secondary)', opacity: 0.75 }}>
+              <label htmlFor="data_ticket_anual" className="field-label">Data do Ticket de Natal</label>
+              <p className="field-help">
                 Data em que será creditado na projeção.
               </p>
               <input
+                id="data_ticket_anual"
                 type="date"
-                className="input-field"
+                className="input-field num"
                 value={data.data_ticket_anual && !isNaN(data.data_ticket_anual.getTime()) ? data.data_ticket_anual.toISOString().split('T')[0] : ''}
                 onChange={(e) => update('data_ticket_anual', new Date(e.target.value))}
               />
@@ -96,33 +112,33 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
       )}
 
       {/* PLR / Bônus */}
-      <div style={{ marginBottom: '2.5rem', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
-        <label className="field-label" style={{ fontSize: '0.85rem', color: 'var(--accent-color)', marginBottom: '0.5rem', display: 'block' }}>
+      <div className="section-panel">
+        <h3 className="section-title">
           {isPJ ? 'Distribuição / Bônus Pontual' : isServidor ? 'Gratificação Extraordinária' : 'Participação nos Lucros e Resultados'}
-        </label>
-        <p style={{ marginBottom: '1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', opacity: 0.75 }}>
-          {plrNote}
-        </p>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+        </h3>
+        <p className="field-help">{plrNote}</p>
+        <div className="grid-2">
           <div>
-            <label className="field-label">{plrLabel}</label>
-            <p style={{ marginBottom: '0.5rem', fontSize: '0.78rem', color: 'var(--text-secondary)', opacity: 0.75 }}>
-              Suporta expressões matemáticas como: 2*8356.82.
+            <label htmlFor="plr_bruto" className="field-label">{plrLabel}</label>
+            <p className="field-help">
+              Suporta expressões matemáticas como 2*8356.82.
             </p>
             <MathInput
+              id="plr_bruto"
               value={data.plr_bruto || 0}
               onChange={(val) => update('plr_bruto', val)}
               placeholder="2*8356.82 ou 16713.64"
             />
           </div>
           <div>
-            <label className="field-label">{plrDateLabel}</label>
-            <p style={{ marginBottom: '0.5rem', fontSize: '0.78rem', color: 'var(--text-secondary)', opacity: 0.75 }}>
+            <label htmlFor="data_plr" className="field-label">{plrDateLabel}</label>
+            <p className="field-help">
               Data de pagamento prevista na projeção.
             </p>
             <input
+              id="data_plr"
               type="date"
-              className="input-field"
+              className="input-field num"
               value={data.data_plr && !isNaN(data.data_plr.getTime()) ? data.data_plr.toISOString().split('T')[0] : ''}
               onChange={(e) => update('data_plr', new Date(e.target.value))}
             />
@@ -131,36 +147,39 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
       </div>
 
       {/* Planos custeados pela empresa */}
-      <div style={{ marginBottom: '1.5rem' }}>
-        <h3 style={{ marginBottom: '0.4rem', fontSize: '1rem', fontWeight: 500 }}>
+      <div>
+        <h3 className="section-title">
           {isPJ ? 'Benefícios em Espécie' : isServidor ? 'Benefícios do Cargo' : 'Planos Custeados pela Empresa'}
         </h3>
-        <p style={{ marginBottom: '1.25rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+        <p className="field-help">
           {isPJ
-            ? 'Informe o custo real dos planos que você contrata via empresa para si. Compõem o custo-benefício total.'
+            ? 'Informe o custo real dos planos contratados via empresa para si. Compõem o custo-benefício total.'
             : 'Informe o custo total de cada plano, não o valor descontado em folha. Eles representam remuneração indireta.'}
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1.5rem', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
+        <div className="section-panel grid-3" style={{ marginBottom: 0 }}>
           <div>
-            <label className="field-label">Plano de Saúde (R$)</label>
+            <label htmlFor="plano_saude" className="field-label">Plano de Saúde (R$)</label>
             <MathInput
+              id="plano_saude"
               value={data.plano_saude || 0}
               onChange={(val) => update('plano_saude', val)}
               placeholder="Ex: 629.15"
             />
           </div>
           <div>
-            <label className="field-label">Plano Odontológico (R$)</label>
+            <label htmlFor="plano_odonto" className="field-label">Plano Odontológico (R$)</label>
             <MathInput
+              id="plano_odonto"
               value={data.plano_odonto || 0}
               onChange={(val) => update('plano_odonto', val)}
               placeholder="Ex: 11.26"
             />
           </div>
           <div>
-            <label className="field-label">Seguro de Vida (R$)</label>
+            <label htmlFor="seguro_vida" className="field-label">Seguro de Vida (R$)</label>
             <MathInput
+              id="seguro_vida"
               value={data.seguro_vida || 0}
               onChange={(val) => update('seguro_vida', val)}
               placeholder="Ex: 15.93"
@@ -169,9 +188,15 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
         </div>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2.5rem' }}>
-        <button className="btn-secondary" onClick={onBack}>Voltar</button>
-        <button className="btn-primary" onClick={onNext}>Próximo Passo</button>
+      <div className="step-actions">
+        <button type="button" className="btn-secondary" onClick={onBack}>
+          <ArrowLeftIcon size={16} />
+          <span>Voltar</span>
+        </button>
+        <button type="button" className="btn-primary" onClick={onNext}>
+          <span>Próximo Passo</span>
+          <ArrowRightIcon size={16} />
+        </button>
       </div>
     </div>
   );

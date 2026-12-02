@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import type { RegimeTrabalho, SalaryParams } from '../types';
 import { MathInput } from './MathInput';
+import { ArrowRightIcon } from './NumeraBrand';
 
 interface Props {
   data: SalaryParams;
@@ -36,63 +37,60 @@ export function PeriodoStep({ data, update, onNext }: Props) {
   }, []);
 
   return (
-    <div className="glass-card animate-fade-in">
-      <h2 style={{ marginBottom: '0.4rem', color: 'var(--accent-color)', fontSize: '1.15rem', fontWeight: 500 }}>
-        Passo 1: Período e Premissas
-      </h2>
-      <p style={{ marginBottom: '1.75rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+    <div className="glass-card animate-step-enter">
+      <span className="label-ui tone-muted num">Passo 01 · Premissas</span>
+      <h2 className="step-heading">Período e Premissas</h2>
+      <p className="step-lead">
         Defina o regime de contratação, o horizonte da projeção e o salário base. Esses dados fundamentam todos os cálculos seguintes.
       </p>
 
       {/* Regime de trabalho */}
-      <div style={{ marginBottom: '2rem' }}>
-        <label className="field-label">Qual é o seu regime de trabalho?</label>
-        <p style={{ marginBottom: '0.6rem', fontSize: '0.78rem', color: 'var(--text-secondary)', opacity: 0.75 }}>
+      <div style={{ marginBottom: '1.75rem' }}>
+        <span className="field-label">Regime de trabalho</span>
+        <p className="field-help">
           Cada regime tem regras próprias de tributação, encargos e benefícios legais.
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.75rem', marginTop: '0.5rem' }}>
-          {REGIMES.map(r => (
-            <button
-              key={r.value}
-              onClick={() => update('regime_trabalho', r.value)}
-              style={{
-                padding: '1rem',
-                borderRadius: '12px',
-                border: `1px solid ${regime === r.value ? 'var(--accent-color)' : 'rgba(255,255,255,0.08)'}`,
-                background: regime === r.value ? 'rgba(0,191,165,0.08)' : 'rgba(255,255,255,0.02)',
-                cursor: 'pointer',
-                textAlign: 'left',
-                transition: 'all 0.25s ease',
-                boxShadow: regime === r.value ? '0 0 16px rgba(0,191,165,0.15)' : 'none',
-              }}
-            >
-              <div style={{ fontWeight: 500, color: regime === r.value ? 'var(--accent-color)' : 'var(--text-primary)', fontSize: '0.95rem', marginBottom: '4px' }}>{r.label}</div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>{r.desc}</div>
-            </button>
-          ))}
+        <div className="grid-2">
+          {REGIMES.map(r => {
+            const active = regime === r.value;
+            return (
+              <button
+                key={r.value}
+                type="button"
+                onClick={() => update('regime_trabalho', r.value)}
+                aria-pressed={active}
+                className={`option-card ${active ? 'option-card--active' : ''}`}
+              >
+                <div className="option-card-title">{r.label}</div>
+                <div className="option-card-desc">{r.desc}</div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Data e horizonte */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '2rem' }}>
+      <div className="grid-2" style={{ marginBottom: '1.75rem' }}>
         <div>
-          <label className="field-label">Data Inicial da Projeção</label>
-          <p style={{ marginBottom: '0.5rem', fontSize: '0.78rem', color: 'var(--text-secondary)', opacity: 0.75 }}>
+          <label htmlFor="data_inicio" className="field-label">Data Inicial da Projeção</label>
+          <p className="field-help">
             A partir de quando você deseja projetar. Use o dia de hoje para ver a remuneração mais recente.
           </p>
           <input
+            id="data_inicio"
             type="date"
-            className="input-field"
+            className="input-field num"
             value={data.data_inicio && !isNaN(data.data_inicio.getTime()) ? data.data_inicio.toISOString().split('T')[0] : ''}
             onChange={(e) => update('data_inicio', new Date(e.target.value))}
           />
         </div>
         <div>
-          <label className="field-label">Meses a Projetar</label>
-          <p style={{ marginBottom: '0.5rem', fontSize: '0.78rem', color: 'var(--text-secondary)', opacity: 0.75 }}>
-            Quantos meses à frente visualizar. Recomendamos 12 meses que cobre um ano fiscal completo.
+          <label htmlFor="meses_projecao" className="field-label">Meses a Projetar</label>
+          <p className="field-help">
+            Quantos meses à frente visualizar. Recomendamos <span className="num">12</span> meses para cobrir um ano fiscal.
           </p>
           <MathInput
+            id="meses_projecao"
             value={data.meses_projecao}
             onChange={(val) => update('meses_projecao', val)}
             placeholder="Ex: 12"
@@ -101,42 +99,34 @@ export function PeriodoStep({ data, update, onNext }: Props) {
       </div>
 
       {/* Previsão de aumento */}
-      <div style={{ marginBottom: '2rem', padding: '1.5rem', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.25rem' }}>
-          <label className="field-label" style={{ fontSize: '0.85rem', color: 'var(--accent-color)', margin: 0 }}>
-            Previsão de Aumento Salarial
-          </label>
+      <div className="section-panel">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
+          <h3 className="section-title" style={{ margin: 0 }}>Previsão de Aumento Salarial</h3>
           {inpcLabel && (
-            <span style={{
-              fontSize: '0.7rem',
-              padding: '2px 8px',
-              borderRadius: '20px',
-              background: 'rgba(0,191,165,0.12)',
-              color: 'var(--accent-color)',
-              border: '1px solid rgba(0,191,165,0.25)',
-              whiteSpace: 'nowrap',
-            }}>
+            <span className="tag-pill tag-pill--positive num">
               {inpcLabel} · IBGE
             </span>
           )}
         </div>
-        <p style={{ marginBottom: '1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', opacity: 0.75 }}>
-          Informe o percentual e o mês de previsto caso existe reajuste previsto. O percentual foi preenchido com o INPC acumulado dos últimos 12 meses. Outubro é o mês mais comum para reajuste com base nos acordos coletivos.
+        <p className="field-help">
+          Informe o percentual e o mês previsto caso exista reajuste. O percentual é preenchido com o INPC acumulado de 12 meses quando zerado.
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+        <div className="grid-2">
           <div>
-            <label className="field-label">Percentual de Aumento (%)</label>
+            <label htmlFor="aumento_percentual" className="field-label">Percentual de Aumento (%)</label>
             <MathInput
+              id="aumento_percentual"
               value={data.aumento_percentual}
               onChange={(val) => update('aumento_percentual', val)}
               placeholder="Ex: 5.06"
             />
           </div>
           <div>
-            <label className="field-label">Mês de Vigência</label>
+            <label htmlFor="mes_aumento" className="field-label">Mês de Vigência</label>
             <input
+              id="mes_aumento"
               type="month"
-              className="input-field"
+              className="input-field num"
               value={data.mes_aumento && !isNaN(data.mes_aumento.getTime()) ? data.mes_aumento.toISOString().slice(0, 7) : ''}
               onChange={(e) => update('mes_aumento', e.target.value ? new Date(e.target.value + '-02T00:00:00') : null)}
             />
@@ -145,24 +135,33 @@ export function PeriodoStep({ data, update, onNext }: Props) {
       </div>
 
       {/* Salário base */}
-      <div style={{ marginBottom: '1rem' }}>
-        <label className="field-label">
+      <div>
+        <label htmlFor="salario_bruto" className="field-label">
           {regime === 'pj' ? 'Pró-labore Bruto Inicial (R$)' : 'Salário / Vencimento Bruto Inicial (R$)'}
         </label>
-        <p style={{ marginBottom: '0.5rem', fontSize: '0.78rem', color: 'var(--text-secondary)', opacity: 0.75 }}>
+        <p className="field-help">
           {regime === 'pj'
-            ? 'Valor do pró-labore conforme contrato. Suporta expressões matemáticas como: 8356.82 ou 1,3*8356.82.'
-            : 'Salário bruto conforme carteira ou contrato. Suporta expressões matemáticas como: 8356.82 ou 1,3*8356.82.'}
+            ? 'Valor do pró-labore conforme contrato. Suporta expressões matemáticas como 8356.82 ou 1,3*8356.82.'
+            : 'Salário bruto conforme carteira ou contrato. Suporta expressões matemáticas como 8356.82 ou 1,3*8356.82.'}
         </p>
         <MathInput
+          id="salario_bruto"
           value={data.salario_bruto || 0}
           onChange={(val) => update('salario_bruto', val)}
           placeholder={regime === 'pj' ? 'Ex: 8356.82' : 'Ex: 8356.82 ou 1*8356.82'}
         />
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '2rem' }}>
-        <button className="btn-primary" onClick={onNext} disabled={!data.salario_bruto}>Próximo Passo</button>
+      <div className="step-actions step-actions--end">
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={onNext}
+          disabled={!data.salario_bruto}
+        >
+          <span>Próximo Passo</span>
+          <ArrowRightIcon size={16} />
+        </button>
       </div>
     </div>
   );

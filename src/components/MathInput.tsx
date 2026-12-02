@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react';
 import { evaluateExpression } from '../lib/utils';
 
 export interface MathInputProps {
+  id?: string;
   value: number;
   onChange: (val: number) => void;
   placeholder?: string;
 }
 
-export function MathInput({ value, onChange, placeholder }: MathInputProps) {
+export function MathInput({ id, value, onChange, placeholder }: MathInputProps) {
   const [localValue, setLocalValue] = useState(value === 0 ? '' : value.toString());
 
   useEffect(() => {
@@ -25,8 +26,9 @@ export function MathInput({ value, onChange, placeholder }: MathInputProps) {
 
   return (
     <input
+      id={id}
       type="text"
-      className="input-field"
+      className="input-field num"
       value={localValue}
       onChange={(e) => setLocalValue(e.target.value)}
       onBlur={handleBlur}

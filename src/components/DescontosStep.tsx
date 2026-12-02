@@ -1,5 +1,6 @@
 import type { SalaryParams } from '../types';
 import { MathInput } from './MathInput';
+import { ArrowLeftIcon, ArrowRightIcon, InfoIcon, Switch } from './NumeraBrand';
 
 interface Props {
   data: SalaryParams;
@@ -14,23 +15,23 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
   const isServidor = data.regime_trabalho === 'servidor_federal' || isServidorEstadual;
 
   return (
-    <div className="glass-card animate-fade-in">
-      <h2 style={{ marginBottom: '0.4rem', color: 'var(--accent-color)', fontSize: '1.15rem', fontWeight: 500 }}>
-        Passo 5: Descontos e Dependentes
-      </h2>
-      <p style={{ marginBottom: '1.75rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+    <div className="glass-card animate-step-enter">
+      <span className="label-ui tone-muted num">Passo 05 · Descontos</span>
+      <h2 className="step-heading">Descontos e Dependentes</h2>
+      <p className="step-lead">
         {isPJ
           ? 'Informe despesas fixas e contribuições previdenciárias. Elas impactam o resultado líquido mensal.'
           : 'Informe descontos em folha, dependentes e previdência privada para calcular o IRRF corretamente.'}
       </p>
 
       {/* Dependentes */}
-      <div style={{ marginBottom: '2rem', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
-        <label className="field-label">Número de Dependentes (IRRF)</label>
-        <p style={{ marginBottom: '0.75rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-          Cada dependente reduz a base do IRRF em R$ 189,59/mês (2024). Filhos, cônjuge e outros seguem as regras da Receita Federal.
+      <div className="section-panel">
+        <label htmlFor="dependentes" className="field-label">Número de Dependentes (IRRF)</label>
+        <p className="field-help">
+          Cada dependente reduz a base do IRRF em <span className="num">R$ 189,59</span>/mês. Filhos, cônjuge e outros seguem as regras da Receita Federal.
         </p>
         <MathInput
+          id="dependentes"
           value={data.dependentes}
           onChange={(val) => update('dependentes', Math.floor(Math.max(0, val)))}
           placeholder="Ex: 0"
@@ -39,13 +40,14 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
 
       {/* PJ: alíquota INSS */}
       {isPJ && (
-        <div style={{ marginBottom: '2rem', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
-          <p style={{ marginBottom: '0.5rem', fontSize: '1rem', fontWeight: 500 }}>Alíquota INSS Contribuinte Individual</p>
-          <p style={{ marginBottom: '1rem', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            Calculado sobre o pró-labore, limitado ao teto do RGPS (R$ 8.475,55).
+        <div className="section-panel">
+          <label htmlFor="aliquota_inss_pj" className="field-label">Alíquota INSS Contribuinte Individual</label>
+          <p className="field-help">
+            Calculado sobre o pró-labore, limitado ao teto do RGPS (<span className="num">R$ 8.475,55</span>).
           </p>
           <select
-            className="input-field"
+            id="aliquota_inss_pj"
+            className="input-field num"
             value={data.aliquota_inss_pj || 11}
             onChange={(e) => update('aliquota_inss_pj', Number(e.target.value))}
           >
@@ -58,12 +60,13 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
 
       {/* Servidor Estadual: alíquota RPPS */}
       {isServidorEstadual && (
-        <div style={{ marginBottom: '2rem', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
-          <label className="field-label">Alíquota RPPS Estadual (%)</label>
-          <p style={{ marginBottom: '0.75rem', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            Cada estado define sua própria alíquota, podendo ser flat ou progressiva. Após a EC 103/2019, muitos estados adotaram tabelas progressivas. Consulte o Diário Oficial ou o portal do RPPS do seu estado. Referências comuns: RS 11%, SP 11–14%, RJ 14%, MG 14%.
+        <div className="section-panel">
+          <label htmlFor="aliquota_rpps_estadual" className="field-label">Alíquota RPPS Estadual (%)</label>
+          <p className="field-help">
+            Cada estado define sua própria alíquota. Referências comuns: RS <span className="num">11%</span>, SP <span className="num">11–14%</span>, RJ <span className="num">14%</span>, MG <span className="num">14%</span>.
           </p>
           <MathInput
+            id="aliquota_rpps_estadual"
             value={data.aliquota_rpps_estadual || 14}
             onChange={(val) => update('aliquota_rpps_estadual', val)}
             placeholder="Ex: 14"
@@ -73,22 +76,28 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
 
       {/* Servidor Federal: nota informativa */}
       {data.regime_trabalho === 'servidor_federal' && (
-        <div style={{ marginBottom: '2rem', padding: '1rem 1.25rem', background: 'rgba(0,191,165,0.04)', border: '1px solid rgba(0,191,165,0.12)', borderRadius: '12px', fontSize: '0.85rem', color: 'rgba(255,255,255,0.65)', lineHeight: 1.6 }}>
-          <strong style={{ color: 'var(--accent-color)', display: 'block', marginBottom: '4px' }}>RPPS Federal calculado automaticamente</strong>
-          Alíquotas progressivas (EC 103/2019): 7,5% → 9% → 12% → 14% → 16,5%, aplicadas por faixa do vencimento.
-          Para servidores que ingressaram <strong style={{ color: 'rgba(255,255,255,0.85)' }}>após fevereiro de 2013</strong>, o RPPS incide apenas até o teto do RGPS — o excedente é coberto pelo <strong style={{ color: 'rgba(255,255,255,0.85)' }}>Funpresp</strong> (Exe, Leg ou Jud, conforme o Poder). Para quem ingressou antes, o RPPS cobre o salário integral e o Funpresp não se aplica.
+        <div className="callout callout--info">
+          <InfoIcon size={18} />
+          <div>
+            <span className="callout-title">RPPS Federal calculado automaticamente</span>
+            Alíquotas progressivas (EC 103/2019): <span className="num">7,5% · 9% · 12% · 14% · 16,5%</span>, aplicadas por faixa do vencimento.
+            Para servidores que ingressaram <strong>após fevereiro de 2013</strong>, o RPPS incide apenas até o teto do RGPS — o excedente é coberto pelo <strong>Funpresp</strong>.
+          </div>
         </div>
       )}
 
       {/* Descontos fixos */}
-      <div style={{ marginBottom: '2rem', padding: '1.5rem', background: 'rgba(255, 255, 255, 0.02)', borderRadius: '16px', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
-        <label className="field-label">{isPJ ? 'Despesas Fixas PJ (R$/mês)' : 'Desconto em Folha — Benefícios (R$/mês)'}</label>
-        <p style={{ marginBottom: '1.25rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+      <div className="section-panel">
+        <label htmlFor="outros_descontos" className="field-label">
+          {isPJ ? 'Despesas Fixas PJ (R$/mês)' : 'Desconto em Folha — Benefícios (R$/mês)'}
+        </label>
+        <p className="field-help">
           {isPJ
             ? 'Inclua contador, softwares, taxas bancárias e outros custos fixos mensais da empresa.'
-            : 'Valor total descontado em folha pelo uso dos benefícios (plano de saúde, odonto, etc.). É o que a empresa desconta — diferente do custo total do plano.'}
+            : 'Valor total descontado em folha pelo uso dos benefícios (plano de saúde, odonto, etc.).'}
         </p>
         <MathInput
+          id="outros_descontos"
           value={data.outros_descontos || 0}
           onChange={(val) => update('outros_descontos', val)}
           placeholder={isPJ ? 'Ex: 200.00 (contador)' : 'Ex: 14.83'}
@@ -96,53 +105,53 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
       </div>
 
       {/* Previdência privada */}
-      <div style={{ marginBottom: '1.5rem', padding: '1.5rem', background: 'rgba(255, 255, 255, 0.02)', borderRadius: '16px', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
-        <label className="field-label">
+      <div className="section-panel" style={{ marginBottom: 0 }}>
+        <label htmlFor="previdencia_valor" className="field-label">
           {isPJ ? 'Previdência Privada / PGBL (R$/mês)' : isServidor ? 'Previdência Complementar (R$/mês)' : 'Previdência Privada (R$/mês)'}
         </label>
         {data.regime_trabalho === 'servidor_federal' && (
-          <p style={{ marginBottom: '0.75rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+          <p className="field-help">
             Para servidores pós-2013: contribuição ao Funpresp (Exe, Leg ou Jud). Para os demais, use este campo para plano privado adicional opcional (PGBL/VGBL).
           </p>
         )}
         {isServidorEstadual && (
-          <p style={{ marginBottom: '0.75rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-            Contribuição ao fundo complementar do seu estado (ex: Prevcom-RS, SPPrev, Funprevsco, Funprev-PR, FUNAPE, Funprev-Bahia), se houver, ou plano privado adicional.
+          <p className="field-help">
+            Contribuição ao fundo complementar do seu estado (ex: Prevcom-RS, SPPrev, Funprev), se houver, ou plano privado adicional.
           </p>
         )}
         {!isServidor && (
-          <p style={{ marginBottom: '0.75rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-            {isPJ
-              ? 'Contribuição mensal ao PGBL ou VGBL. Dedutível no IR até 12% da renda bruta no modelo completo.'
-              : 'Contribuição mensal ao PGBL ou VGBL. Dedutível no IR até 12% da renda bruta anual no modelo completo.'}
+          <p className="field-help">
+            Contribuição mensal ao PGBL ou VGBL. Dedutível no IR até <span className="num">12%</span> da renda bruta anual no modelo completo.
           </p>
         )}
-        <div style={{ marginBottom: '1.25rem' }}>
-          <MathInput
-            value={data.previdencia_valor || 0}
-            onChange={(val) => update('previdencia_valor', val)}
-            placeholder="Ex: 167.14"
-          />
-        </div>
+        <MathInput
+          id="previdencia_valor"
+          value={data.previdencia_valor || 0}
+          onChange={(val) => update('previdencia_valor', val)}
+          placeholder="Ex: 167.14"
+        />
+
         {!isPJ && !isServidor && (
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-            <input
-              type="checkbox"
+          <div style={{ marginTop: '1.15rem', paddingTop: '1rem', borderTop: '1px solid rgb(var(--c-ov) / 0.08)' }}>
+            <Switch
               id="incide_prev_13"
               checked={data.incide_prev_13}
-              onChange={(e) => update('incide_prev_13', e.target.checked)}
-              style={{ width: '20px', height: '20px', accentColor: 'var(--accent-color)', marginTop: '2px', flexShrink: 0 }}
+              onChange={(checked) => update('incide_prev_13', checked)}
+              label="Descontar previdência também no 13º salário"
             />
-            <label htmlFor="incide_prev_13" style={{ cursor: 'pointer', fontSize: '0.9rem', lineHeight: 1.4 }}>
-              Descontar previdência também no 13º salário?
-            </label>
           </div>
         )}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2.5rem' }}>
-        <button className="btn-secondary" onClick={onBack}>Voltar</button>
-        <button className="btn-primary" onClick={onNext}>Próximo Passo</button>
+      <div className="step-actions">
+        <button type="button" className="btn-secondary" onClick={onBack}>
+          <ArrowLeftIcon size={16} />
+          <span>Voltar</span>
+        </button>
+        <button type="button" className="btn-primary" onClick={onNext}>
+          <span>Próximo Passo</span>
+          <ArrowRightIcon size={16} />
+        </button>
       </div>
     </div>
   );
