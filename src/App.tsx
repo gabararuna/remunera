@@ -103,13 +103,13 @@ export default function App() {
             </div>
 
             <p className="label-ui welcome-eyebrow">
-              Calculadora de Remuneração
+              CLT · PJ · Serviço Público
             </p>
 
             <h1 className="wordmark welcome-title">Remunera</h1>
 
             <p className="welcome-subtitle">
-              Calcule seu ganho líquido em CLT, PJ ou serviço público com impostos, benefícios e rescisão.
+              Descubra quanto realmente sobra no seu bolso no ano, mês a mês, somando impostos, 13º, férias, benefícios e rescisão.
             </p>
 
             <button
@@ -117,7 +117,7 @@ export default function App() {
               onClick={startFromWelcome}
               className="btn-primary welcome-cta"
             >
-              <span>Começar</span>
+              <span>Simular meu salário agora</span>
               <ArrowRightIcon size={16} />
             </button>
           </div>
@@ -131,9 +131,9 @@ export default function App() {
                   <span className="label-ui tone-muted num" style={{ display: 'block', marginBottom: '0.4rem' }}>
                     Passo 7 de 7
                   </span>
-                  <h1 className="app-header-title">Resultado da projeção</h1>
+                  <h1 className="app-header-title">Seu retrato financeiro real</h1>
                   <p className="app-header-subtitle">
-                    Fluxo líquido mês a mês, benefícios e encargos do período.
+                    Veja quanto cai na conta, quanto vira patrimônio e o peso dos impostos em cada mês.
                   </p>
                 </div>
               </div>

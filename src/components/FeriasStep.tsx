@@ -46,12 +46,12 @@ export function FeriasStep({ data, update, onNext, onBack }: Props) {
     <div className="wizard-step">
       <span className="label-ui tone-muted num wizard-eyebrow">Passo 3 de 7</span>
       <h2 className="wizard-heading">
-        {isPJ ? <>Como será o seu <strong>recesso</strong>?</> : <>Como serão as suas <strong>férias</strong>?</>}
+        {isPJ ? <>Quando pretende fazer <strong>recesso</strong>?</> : <>Como serão as suas <strong>férias</strong>?</>}
       </h2>
       <p className="wizard-lead">
         {isPJ
           ? 'Registre períodos de pausa para acompanhar os dias sem trabalho.'
-          : 'Configure a venda de abono pecuniário e os períodos programados.'}
+          : 'Informe se vai vender dias e quando pretende descansar para calcularmos o 1/3 constitucional.'}
       </p>
 
       {isPJ && (
@@ -101,7 +101,7 @@ export function FeriasStep({ data, update, onNext, onBack }: Props) {
 
         {data.ferias.length === 0 && (
           <p className="field-help" style={{ marginBottom: 0 }}>
-            Nenhum período adicionado até o momento.
+            Sem férias programadas. Adicione um período para incluir o adicional de 1/3 no extrato.
           </p>
         )}
 
@@ -156,7 +156,7 @@ export function FeriasStep({ data, update, onNext, onBack }: Props) {
           <span>Voltar</span>
         </button>
         <button type="button" className="btn-primary" onClick={onNext}>
-          <span>Próximo</span>
+          <span>Incluir benefícios</span>
           <ArrowRightIcon size={16} />
         </button>
       </div>

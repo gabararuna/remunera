@@ -1,6 +1,6 @@
 import type { SalaryParams, Receipt, RescisaoResult, RescisaoVerba } from '../types';
 
-// ── RPPS Federal (EC 103/2019) — alíquotas progressivas sobre o salário de contribuição
+// RPPS Federal (EC 103/2019): alíquotas progressivas sobre o salário de contribuição
 export const TABELA_RPPS_FEDERAL = [
   { limite: 1412.00, aliquota: 7.5 },
   { limite: 2666.68, aliquota: 9.0 },
@@ -157,7 +157,7 @@ export function calcularProjecao(dados: SalaryParams): Receipt[] {
 
   let dias_de_ferias_por_ano_mes: { [key: string]: number } = {};
 
-  // PJ não possui férias remuneradas por lei — pula cálculo de férias
+  // PJ não possui férias remuneradas por lei; pula cálculo de férias
   const feriasValidas = isPJ ? [] : (dados.ferias || []).filter(f => !invalidDate(f.inicio) && f.dias > 0);
 
   feriasValidas.forEach((periodo, i) => {
@@ -556,11 +556,11 @@ export function calcularRescisao(dados: SalaryParams): RescisaoResult {
       irrf: irrf_13,
       liquido: decimo13Bruto - inss_13 - irrf_13,
       tributavel: true,
-      tooltip: `13º salário proporcional ao meses trabalhados em ${data_demissao.getFullYear()}.`,
+      tooltip: `13º salário proporcional aos meses trabalhados em ${data_demissao.getFullYear()}.`,
     });
   }
 
-  // ── Multa FGTS (40%) — exibida como linha informativa ─────────
+  // Multa FGTS (40%) exibida como linha informativa
   const fgtsTotal = saldo_fgts + multaFgts;
 
   // Totais

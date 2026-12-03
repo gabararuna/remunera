@@ -33,12 +33,12 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
     <div className="wizard-step">
       <span className="label-ui tone-muted num wizard-eyebrow">Passo 4 de 7</span>
       <h2 className="wizard-heading">
-        {isPJ ? <>Quais <strong>benefícios e bônus</strong> entram?</> : <>Quais <strong>benefícios</strong> você recebe?</>}
+        {isPJ ? <>Quais <strong>benefícios e bônus</strong> entram?</> : <>Quais <strong>benefícios</strong> reforçam o pacote?</>}
       </h2>
       <p className="wizard-lead">
         {isPJ
           ? 'Informe pró-labore extra, distribuição de lucros, tickets e planos pagos pela empresa.'
-          : 'Informe vale-refeição, PLR e planos pagos pela empresa.'}
+          : 'VR, VA, PLR e planos pagos pela empresa mudam a comparação real entre propostas.'}
       </p>
 
       {/* PJ: Distribuição de lucros mensal */}
@@ -96,9 +96,6 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
             </div>
             <div>
               <label htmlFor="data_ticket_anual" className="field-label">Data do Ticket de Natal</label>
-              <p className="field-help">
-                Data em que será creditado na projeção.
-              </p>
               <input
                 id="data_ticket_anual"
                 type="date"
@@ -132,9 +129,6 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
           </div>
           <div>
             <label htmlFor="data_plr" className="field-label">{plrDateLabel}</label>
-            <p className="field-help">
-              Data de pagamento prevista na projeção.
-            </p>
             <input
               id="data_plr"
               type="date"
@@ -194,7 +188,7 @@ export function BeneficiosStep({ data, update, onNext, onBack }: Props) {
           <span>Voltar</span>
         </button>
         <button type="button" className="btn-primary" onClick={onNext}>
-          <span>Próximo</span>
+          <span>Ajustar descontos</span>
           <ArrowRightIcon size={16} />
         </button>
       </div>

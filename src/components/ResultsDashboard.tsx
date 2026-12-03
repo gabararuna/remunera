@@ -141,14 +141,13 @@ export function ResultsDashboard({ data, onRestart }: Props) {
       <div className="glass-card table-card animate-card-reveal" style={{ animationDelay: '220ms' }}>
         <div className="table-card-header">
           <div>
-            <span className="label-ui tone-muted">Extrato por mês</span>
+            <span className="label-ui tone-muted">Extrato detalhado</span>
             <h2 className="section-title num" style={{ marginTop: '0.25rem', marginBottom: 0 }}>
-              Projeção ({months} meses)
+              Fluxo em {months} meses
             </h2>
           </div>
           <span className={`tag-pill tag-pill--${regimeInfo.tone}`}>
-            <span className={`status-dot dot-${regimeInfo.tone}`} aria-hidden="true" />
-            <span>{regimeInfo.label}</span>
+            {regimeInfo.label}
           </span>
         </div>
 
@@ -231,11 +230,10 @@ export function ResultsDashboard({ data, onRestart }: Props) {
         <div className="glass-card animate-card-reveal" style={{ marginTop: '2rem', animationDelay: '280ms' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.25rem', marginBottom: '1.75rem' }}>
             <div>
-              <span className="label-ui tone-muted">Detalhamento Legal</span>
-              <h2 className="step-heading" style={{ marginBottom: '0.5rem' }}>Simulação de Rescisão</h2>
+              <span className="label-ui tone-muted">Cálculo rescisório</span>
+              <h2 className="step-heading" style={{ marginBottom: '0.5rem' }}>Quanto você recebe na saída</h2>
               <span className={`tag-pill tag-pill--${tipoInfo.tone}`}>
-                <span className={`status-dot dot-${tipoInfo.tone}`} aria-hidden="true" />
-                <span>{tipoInfo.label}</span>
+                {tipoInfo.label}
               </span>
             </div>
             <div style={{ textAlign: 'right' }}>
@@ -351,7 +349,7 @@ export function ResultsDashboard({ data, onRestart }: Props) {
       <div style={{ display: 'flex', justifyContent: 'center', marginTop: '2.5rem' }}>
         <button type="button" className="btn-secondary" onClick={onRestart}>
           <ArrowLeftIcon size={16} />
-          <span>Nova simulação</span>
+          <span>Simular outro cenário</span>
         </button>
       </div>
     </div>

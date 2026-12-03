@@ -69,10 +69,10 @@ export function DemissaoStep({ data, update, onNext, onBack }: Props) {
     <div className="wizard-step">
       <span className="label-ui tone-muted num wizard-eyebrow">Passo 6 de 7</span>
       <h2 className="wizard-heading">
-        Quer simular a <strong>rescisão</strong>?
+        Quer ver quanto recebe na <strong>rescisão</strong>?
       </h2>
       <p className="wizard-lead">
-        Opcional. Calcule as verbas caso o contrato seja encerrado durante o período.
+        Opcional. Simule aviso prévio, férias proporcionais, 13º e multa de 40% do FGTS em segundos.
       </p>
 
       {/* PJ: nota explicativa */}
@@ -277,7 +277,7 @@ export function DemissaoStep({ data, update, onNext, onBack }: Props) {
           onClick={onNext}
           disabled={!canProceed}
         >
-          <span>Ver resultado</span>
+          <span>Calcular meu salário real</span>
           <ArrowRightIcon size={16} />
         </button>
       </div>

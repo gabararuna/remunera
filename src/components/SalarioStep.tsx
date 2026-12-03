@@ -17,13 +17,13 @@ export function SalarioStep({ data, update, onNext, onBack }: Props) {
         Quando o salário <strong>cai na conta</strong>?
       </h2>
       <p className="wizard-lead">
-        Defina a data do pagamento e se há adiantamento quinzenal.
+        Ajuste o dia do depósito para o extrato acompanhar o seu fluxo de caixa real.
       </p>
 
       <div className="section-panel">
         <label htmlFor="dia_pagamento" className="field-label">Data do Pagamento</label>
         <p className="field-help">
-          Define em qual mês cada crédito aparece na tabela.
+          Define o mês exato em que cada depósito entra no saldo.
         </p>
         <div className="select-wrap">
           <select
@@ -84,7 +84,7 @@ export function SalarioStep({ data, update, onNext, onBack }: Props) {
           <span>Voltar</span>
         </button>
         <button type="button" className="btn-primary" onClick={onNext}>
-          <span>Próximo</span>
+          <span>Definir férias</span>
           <ArrowRightIcon size={16} />
         </button>
       </div>

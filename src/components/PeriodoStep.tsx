@@ -41,10 +41,10 @@ export function PeriodoStep({ data, update, onNext, onBack }: Props) {
     <div className="wizard-step">
       <span className="label-ui tone-muted num wizard-eyebrow">Passo 1 de 7</span>
       <h2 className="wizard-heading">
-        Qual o seu <strong>regime e salário</strong>?
+        Quanto você ganha <strong>no papel hoje</strong>?
       </h2>
       <p className="wizard-lead">
-        Escolha como você trabalha e informe o valor bruto inicial.
+        Selecione o regime e o valor bruto para projetarmos seu líquido real no ano.
       </p>
 
       {/* Regime de trabalho */}
@@ -92,7 +92,7 @@ export function PeriodoStep({ data, update, onNext, onBack }: Props) {
         <div>
           <label htmlFor="data_inicio" className="field-label">Início da Projeção</label>
           <p className="field-help">
-            Primeiro mês considerado na simulação.
+            Mês de partida do extrato.
           </p>
           <input
             id="data_inicio"
@@ -105,7 +105,7 @@ export function PeriodoStep({ data, update, onNext, onBack }: Props) {
         <div>
           <label htmlFor="meses_projecao" className="field-label">Meses a Projetar</label>
           <p className="field-help">
-            Duração do cálculo (padrão <span className="num">12</span> meses).
+            Horizonte da projeção (padrão: <span className="num">12</span> meses).
           </p>
           <MathInput
             id="meses_projecao"
@@ -127,7 +127,7 @@ export function PeriodoStep({ data, update, onNext, onBack }: Props) {
           )}
         </div>
         <p className="field-help">
-          Preencha se houver aumento previsto no período. Quando zerado, sugere o INPC acumulado de 12 meses.
+          Se houver reajuste previsto, informe o percentual. Zerado, puxamos o INPC de 12 meses do IBGE.
         </p>
         <div className="grid-2">
           <div>
@@ -163,7 +163,7 @@ export function PeriodoStep({ data, update, onNext, onBack }: Props) {
           onClick={onNext}
           disabled={!data.salario_bruto}
         >
-          <span>Próximo</span>
+          <span>Configurar pagamento</span>
           <ArrowRightIcon size={16} />
         </button>
       </div>

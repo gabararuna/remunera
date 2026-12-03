@@ -18,12 +18,12 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
     <div className="wizard-step">
       <span className="label-ui tone-muted num wizard-eyebrow">Passo 5 de 7</span>
       <h2 className="wizard-heading">
-        Quais <strong>descontos</strong> entram na folha?
+        O que <strong>sai da sua folha</strong> todo mês?
       </h2>
       <p className="wizard-lead">
         {isPJ
           ? 'Informe despesas fixas da empresa e contribuições ao INSS ou previdência.'
-          : 'Informe dependentes, coparticipação de planos e previdência privada para o cálculo do IRRF.'}
+          : 'Dependentes, coparticipação e previdência ajustam o IRRF e revelam o líquido exato.'}
       </p>
 
       {/* Dependentes */}
@@ -154,7 +154,7 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
           <span>Voltar</span>
         </button>
         <button type="button" className="btn-primary" onClick={onNext}>
-          <span>Próximo</span>
+          <span>Simular rescisão</span>
           <ArrowRightIcon size={16} />
         </button>
       </div>

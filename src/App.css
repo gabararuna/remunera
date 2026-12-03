@@ -1,5 +1,5 @@
 /* ============================================================================
-   Remunera — Numera Design System v1 Component & Layout Styles
+   Remunera: Numera Design System v1 Component & Layout Styles
    ============================================================================ */
 
 .app-root {
@@ -275,7 +275,8 @@
   font-weight: 300;
   color: rgb(var(--c-fg-2));
   line-height: 1.625;
-  max-width: 28rem;
+  max-width: 44ch;
+  text-wrap: pretty;
   margin-bottom: 2.5rem;
 }
 
@@ -363,6 +364,8 @@
   line-height: 1.18;
   letter-spacing: -0.02em;
   color: rgb(var(--c-fg));
+  max-width: 26ch;
+  text-wrap: balance;
   margin-bottom: 0.625rem;
 }
 
@@ -375,6 +378,8 @@
   font-weight: 300;
   color: rgb(var(--c-fg-2));
   line-height: 1.6;
+  max-width: 54ch;
+  text-wrap: pretty;
   margin-bottom: 1.75rem;
 }
 
@@ -398,12 +403,16 @@
   font-weight: 500;
   letter-spacing: -0.025em;
   color: rgb(var(--c-fg));
+  max-width: 26ch;
+  text-wrap: balance;
 }
 
 .app-header-subtitle {
   font-size: 0.9rem;
   font-weight: 300;
   color: rgb(var(--c-fg-2));
+  max-width: 54ch;
+  text-wrap: pretty;
   margin-top: 0.25rem;
 }
 
@@ -573,7 +582,7 @@ select.input-field option {
   color: rgb(var(--c-fg));
 }
 
-/* Grids — align all inputs in the same row on one horizontal baseline */
+/* Grids: align all inputs in the same row on one horizontal baseline */
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -989,23 +998,19 @@ select.input-field option {
 }
 
 .kpi-card--warning {
-  border-top: 3px solid rgb(var(--c-warning));
-  background: linear-gradient(180deg, rgb(var(--c-warning) / 0.06), transparent 65%), var(--glass-2-fill);
+  border-color: rgb(var(--c-warning) / 0.28);
 }
 
 .kpi-card--positive {
-  border-top: 3px solid rgb(var(--c-positive));
-  background: linear-gradient(180deg, rgb(var(--c-positive) / 0.06), transparent 65%), var(--glass-2-fill);
+  border-color: rgb(var(--c-positive) / 0.28);
 }
 
 .kpi-card--real {
-  border-top: 3px solid rgb(var(--c-series-real));
-  background: linear-gradient(180deg, rgb(var(--c-series-real) / 0.07), transparent 65%), var(--glass-2-fill);
+  border-color: rgb(var(--c-series-real) / 0.30);
 }
 
 .kpi-card--info {
-  border-top: 3px solid rgb(var(--c-info));
-  background: linear-gradient(180deg, rgb(var(--c-info) / 0.06), transparent 65%), var(--glass-2-fill);
+  border-color: rgb(var(--c-info) / 0.28);
 }
 
 .kpi-card--warning .kpi-meta {
