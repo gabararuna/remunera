@@ -151,20 +151,6 @@ export default function App() {
           </main>
         </div>
       )}
-
-      <footer className="numera-footer">
-        <div className="numera-footer-inner">
-          <span>Remunera · Por Numera</span>
-          <a
-            href="https://gruponumera.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="numera-footer-domain"
-          >
-            gruponumera.com
-          </a>
-        </div>
-      </footer>
     </div>
   );
 }

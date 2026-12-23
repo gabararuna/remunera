@@ -51,6 +51,84 @@
 
 <body>
   <div id="root"></div>
+  <article class="guia">
+    <h2>Como o Remunera calcula seu salário líquido</h2>
+    <p>O salário do contrato é diferente do dinheiro que você recebe no ano. O Remunera monta um calendário com cada pagamento: salário, 13º, férias, participação nos lucros e benefícios. Em cada um, desconta a previdência e o Imposto de Renda e mostra o que sobra.</p>
+
+    <h2>Os descontos, na ordem</h2>
+    <h3>1. INSS</h3>
+    <p>O desconto do INSS é por faixas. Cada parte do salário paga só a alíquota da sua faixa. Quem ganha R$ 5.000 não paga 14% sobre tudo, só sobre o que passa de R$ 4.354,27.</p>
+    <div class="guia-tabela"><table>
+      <thead><tr><th scope="col">Parte do salário</th><th scope="col">Alíquota</th></tr></thead>
+      <tbody>
+        <tr><td>Até R$ 1.621,00</td><td>7,5%</td></tr>
+        <tr><td>De R$ 1.621,01 a R$ 2.902,84</td><td>9%</td></tr>
+        <tr><td>De R$ 2.902,85 a R$ 4.354,27</td><td>12%</td></tr>
+        <tr><td>De R$ 4.354,28 a R$ 8.475,55</td><td>14%</td></tr>
+      </tbody>
+    </table></div>
+    <h3>2. Imposto de Renda</h3>
+    <p>O IR vem depois do INSS. Da base saem também R$ 189,59 por dependente e a previdência privada informada. Se essas deduções somarem menos de R$ 607,20, vale o desconto simplificado, que é desse valor. Sobre o que resta, a calculadora aplica a tabela mensal.</p>
+    <p>Desde janeiro de 2026 há também uma redução no imposto. Quem tem rendimento tributável de até R$ 5.000 no mês não paga IR. Entre R$ 5.000,01 e R$ 7.350, o desconto do imposto vai diminuindo até acabar. A mesma regra vale para o 13º.</p>
+    <h3>3. Outros descontos</h3>
+    <p>Por fim saem a previdência privada e os outros descontos que você informou. O FGTS não sai do seu bolso: a empresa deposita 8% do salário numa conta em seu nome. Por isso ele aparece separado, como patrimônio.</p>
+
+    <h2>Exemplo: salário de R$ 8.000 na CLT</h2>
+    <p>Sem dependentes, sem férias no período e sem outros descontos:</p>
+    <div class="guia-tabela"><table>
+      <thead><tr><th scope="col">Item</th><th scope="col">Por mês</th></tr></thead>
+      <tbody>
+        <tr><td>Salário bruto</td><td>R$ 8.000,00</td></tr>
+        <tr><td>INSS</td><td>R$ 921,51</td></tr>
+        <tr><td>Imposto de Renda</td><td>R$ 1.037,85</td></tr>
+        <tr><td><strong>Salário líquido</strong></td><td><strong>R$ 6.040,64</strong></td></tr>
+        <tr><td>FGTS depositado pela empresa</td><td>R$ 640,00</td></tr>
+      </tbody>
+    </table></div>
+    <p>O 13º chega em duas partes diferentes: R$ 4.000,00 em novembro, sem desconto, e R$ 2.040,64 em dezembro, porque todo o INSS e o IR do 13º saem da segunda parcela. No ano, são cerca de R$ 78.528 líquidos e mais R$ 8.320 de FGTS.</p>
+
+    <h2>CLT, PJ e serviço público</h2>
+    <ul>
+      <li><strong>CLT:</strong> tem 13º, férias com adicional de um terço e FGTS. Também dá para simular a saída da empresa.</li>
+      <li><strong>PJ:</strong> o INSS incide sobre o pró-labore, até o teto. A distribuição de lucros entra sem desconto. Não há 13º, férias pagas nem FGTS, então reserve esse valor antes de comparar com uma vaga CLT.</li>
+      <li><strong>Serviço público:</strong> a contribuição vai para o regime próprio. No federal, por faixas de 7,5% a 22%. No estadual, com alíquota de 14%, que você pode mudar. Não há FGTS.</li>
+    </ul>
+
+    <h2>Perguntas frequentes</h2>
+    <h3>Por que recebo menos no mês depois das férias?</h3>
+    <p>O salário dos dias de férias é pago antes do descanso, junto com o adicional de um terço. No pagamento seguinte vêm só os dias trabalhados. O calendário do resultado mostra essa diferença antes que ela aperte o seu mês.</p>
+    <h3>Vale a pena trocar CLT por PJ?</h3>
+    <p>Compare o ano inteiro, não o mês. Some ao salário CLT o 13º, o terço de férias, o FGTS e os benefícios. Do lado PJ, desconte os impostos da empresa e o contador, que o Remunera não calcula.</p>
+    <h3>Vender férias aumenta o que recebo?</h3>
+    <p>Você pode vender até um terço das férias, ou seja, 10 dos 30 dias. Na simulação, esse valor entra sem INSS e sem IR.</p>
+    <h3>Meus dados são enviados para alguém?</h3>
+    <p>Não. A conta é feita no seu navegador, e os valores ficam salvos só no seu aparelho.</p>
+
+    <h2>Limites da simulação</h2>
+    <ul>
+      <li>Para servidor federal, a contribuição é calculada sobre o salário inteiro. Quem entrou depois de fevereiro de 2013 contribui só até o teto de R$ 8.475,55, então o desconto real é menor que o mostrado quando o salário passa desse valor.</li>
+      <li>Na rescisão, aviso prévio e férias indenizados entram sem INSS e sem IR. O saldo de salário e o 13º têm os dois descontos.</li>
+      <li>O resultado é uma estimativa e não substitui o holerite, o RH ou um contador.</li>
+    </ul>
+
+    <h2>Outras calculadoras gratuitas</h2>
+    <ul>
+      <li><a href="https://habita.gruponumera.com/">Habita</a>: comprar ou alugar</li>
+      <li><a href="https://mobi.gruponumera.com/">Mobi</a>: custo do transporte</li>
+      <li><a href="https://mega.gruponumera.com/">Mega</a>: quanto dura o dinheiro</li>
+      <li><a href="https://esticaferias.gruponumera.com/">Estica Férias</a>: melhores datas para tirar férias</li>
+    </ul>
+  </article>
+  <footer class="guia-rodape">
+    <div>
+      <span>Remunera, por Numera</span>
+      <nav aria-label="Rodapé">
+        <a href="https://gruponumera.com/">gruponumera.com</a>
+        <a href="https://gruponumera.com/privacidade">Privacidade</a>
+        <a href="https://gruponumera.com/contato">Contato</a>
+      </nav>
+    </div>
+  </footer>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 
