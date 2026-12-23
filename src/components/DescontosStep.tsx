@@ -85,8 +85,8 @@ export function DescontosStep({ data, update, onNext, onBack }: Props) {
           <InfoIcon size={18} />
           <div>
             <span className="callout-title">RPPS Federal calculado automaticamente</span>
-            Alíquotas progressivas (EC 103/2019): <span className="num">7,5% · 9% · 12% · 14% · 16,5%</span>, aplicadas por faixa do vencimento.
-            Para servidores que ingressaram <strong>após fevereiro de 2013</strong>, o RPPS incide apenas até o teto do RGPS, e o excedente é coberto pelo <strong>Funpresp</strong>.
+            Alíquotas progressivas (EC 103/2019): <span className="num">de 7,5% a 22%</span>, aplicadas por faixa sobre o vencimento inteiro.
+            Para servidores que ingressaram <strong>após fevereiro de 2013</strong>, o RPPS incide apenas até o teto do RGPS (R$ 8.475,55), e o excedente é coberto pelo <strong>Funpresp</strong>. Nesse caso, o desconto real acima do teto é menor que o simulado.
           </div>
         </div>
       )}

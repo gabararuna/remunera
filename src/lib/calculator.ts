@@ -1,29 +1,34 @@
 import type { SalaryParams, Receipt, RescisaoResult, RescisaoVerba } from '../types';
 
-// RPPS Federal (EC 103/2019): alíquotas progressivas sobre o salário de contribuição
+// RPPS da União em 2026: Portaria Interministerial MPS/MF 13/2026, Anexo III
 export const TABELA_RPPS_FEDERAL = [
-  { limite: 1412.00, aliquota: 7.5 },
-  { limite: 2666.68, aliquota: 9.0 },
-  { limite: 4000.03, aliquota: 12.0 },
-  { limite: 7786.02, aliquota: 14.0 },
-  { limite: Infinity, aliquota: 16.5 }, // acima do teto: alíquota suplementar / Funpresp
+  { limite: 1621.00, aliquota: 7.5 },
+  { limite: 2902.84, aliquota: 9.0 },
+  { limite: 4354.27, aliquota: 12.0 },
+  { limite: 8475.55, aliquota: 14.0 },
+  { limite: 14514.30, aliquota: 14.5 },
+  { limite: 29028.57, aliquota: 16.5 },
+  { limite: 56605.73, aliquota: 19.0 },
+  { limite: Infinity, aliquota: 22.0 },
 ];
 
-export function calcular_rpps_federal(base_calculo: number): number {
-  let total = 0.0;
-  let restante = base_calculo;
-  let anterior = 0.0;
-  for (const faixa of TABELA_RPPS_FEDERAL) {
-    const slice = Math.min(restante, faixa.limite - anterior);
-    total += slice * (faixa.aliquota / 100);
-    restante -= slice;
-    if (restante <= 0) break;
-    anterior = faixa.limite;
+/** Cada alíquota incide só sobre a parte da base dentro da sua faixa. O que passa da última faixa não contribui. */
+function contribuicao_progressiva(base_calculo: number, tabela: { limite: number; aliquota: number }[]): number {
+  let total = 0;
+  let anterior = 0;
+  for (const { limite, aliquota } of tabela) {
+    if (base_calculo <= anterior) break;
+    total += (Math.min(base_calculo, limite) - anterior) * (aliquota / 100);
+    anterior = limite;
   }
   return Number(total.toFixed(2));
 }
 
-export const TETO_RGPS = 8475.55; // teto do salário de contribuição RGPS 2025
+export function calcular_rpps_federal(base_calculo: number): number {
+  return contribuicao_progressiva(base_calculo, TABELA_RPPS_FEDERAL);
+}
+
+export const TETO_RGPS = 8475.55; // teto do salário de contribuição RGPS 2026
 
 export const TABELA_INSS = [
   { limite: 1621, aliquota: 7.5 },
@@ -31,7 +36,6 @@ export const TABELA_INSS = [
   { limite: 4354.27, aliquota: 12.0 },
   { limite: 8475.55, aliquota: 14.0 },
 ];
-export const TETO_INSS = 1186.58;
 
 export const TABELA_IRRF = [
   { limite: 2428.80, aliquota: 0.0, deducao: 0.0 },
@@ -41,6 +45,7 @@ export const TABELA_IRRF = [
   { limite: Infinity, aliquota: 27.5, deducao: 908.73 },
 ];
 export const DEDUCAO_POR_DEPENDENTE_IRRF = 189.59;
+export const DESCONTO_SIMPLIFICADO_IRRF = 607.20;
 
 export const TABELA_IRRF_PLR = [
   { limite: 8214.40, aliquota: 0.0, deducao: 0.0 },
@@ -51,36 +56,30 @@ export const TABELA_IRRF_PLR = [
 ];
 
 export function calcular_inss(base_calculo: number): number {
-  if (base_calculo > TABELA_INSS[TABELA_INSS.length - 1].limite) return TETO_INSS;
-  let inss_total = 0.0;
-  let base_restante = base_calculo;
-  let limite_anterior = 0.0;
-  for (const faixa of TABELA_INSS) {
-    const base_faixa = Math.min(base_restante, faixa.limite - limite_anterior);
-    inss_total += base_faixa * (faixa.aliquota / 100);
-    base_restante -= base_faixa;
-    if (base_restante <= 0) break;
-    limite_anterior = faixa.limite;
-  }
-  return Number(inss_total.toFixed(2));
+  return contribuicao_progressiva(base_calculo, TABELA_INSS);
 }
 
-export function calcular_irrf(
-  base_calculo: number,
-  num_dependentes: number = 0,
-  tabela: typeof TABELA_IRRF = TABELA_IRRF
-): number {
-  if (tabela === TABELA_IRRF) {
-    base_calculo -= (num_dependentes * DEDUCAO_POR_DEPENDENTE_IRRF);
-  }
-  let irrf_completo = 0;
-  for (const faixa of tabela) {
-    if (base_calculo <= faixa.limite) {
-      irrf_completo = base_calculo * (faixa.aliquota / 100) - faixa.deducao;
-      break;
-    }
-  }
-  return Math.max(0, irrf_completo);
+/** Imposto pela tabela progressiva, sem deduções nem redução. */
+export function calcular_irrf(base_calculo: number, tabela: typeof TABELA_IRRF): number {
+  const faixa = tabela.find(f => base_calculo <= f.limite)!;
+  return Math.max(0, base_calculo * (faixa.aliquota / 100) - faixa.deducao);
+}
+
+/** Redução do IRRF em vigor desde janeiro de 2026 (Lei 15.270/2025), pelo rendimento tributável bruto. */
+function reducao_irrf(rendimento: number): number {
+  if (rendimento <= 5000) return Infinity; // zera o imposto
+  if (rendimento <= 7350) return 978.62 - 0.133145 * rendimento;
+  return 0;
+}
+
+/**
+ * IRRF sobre salário, 13º e férias.
+ * @param rendimento valor tributável bruto
+ * @param deducoes   previdência oficial e privada; vale o desconto simplificado quando ele for maior
+ */
+export function calcular_irrf_mensal(rendimento: number, deducoes: number, num_dependentes: number = 0): number {
+  const deducao = Math.max(deducoes + num_dependentes * DEDUCAO_POR_DEPENDENTE_IRRF, DESCONTO_SIMPLIFICADO_IRRF);
+  return Math.max(0, calcular_irrf(rendimento - deducao, TABELA_IRRF) - reducao_irrf(rendimento));
 }
 
 export function calcular_fgts(base_calculo: number): number {
@@ -153,6 +152,9 @@ export function calcularProjecao(dados: SalaryParams): Receipt[] {
     return calcular_inss(base); // CLT
   };
 
+  // FGTS existe apenas na CLT
+  const fgtsDoRegime = (base: number): number => (regime === 'clt' ? calcular_fgts(base) : 0);
+
   const increaseMultiplier = 1 + ((dados.aumento_percentual || 0) / 100);
 
   let dias_de_ferias_por_ano_mes: { [key: string]: number } = {};
@@ -173,7 +175,7 @@ export function calcularProjecao(dados: SalaryParams): Receipt[] {
     const base_tributavel_ferias = adiant_sal_ferias_bruto + adicional_terco_ferias_bruto;
 
     const inss_ferias = calcular_inss(base_tributavel_ferias);
-    const irrf_ferias = calcular_irrf(base_tributavel_ferias - inss_ferias, dados.dependentes);
+    const irrf_ferias = calcular_irrf_mensal(base_tributavel_ferias, inss_ferias, dados.dependentes);
 
     const proporcao_adiant = base_tributavel_ferias > 0 ? (adiant_sal_ferias_bruto / base_tributavel_ferias) : 0;
     const proporcao_terco = base_tributavel_ferias > 0 ? (adicional_terco_ferias_bruto / base_tributavel_ferias) : 0;
@@ -189,7 +191,7 @@ export function calcularProjecao(dados: SalaryParams): Receipt[] {
       descontos: 0,
       liquido: adiant_sal_ferias_bruto - inss_adiant - irrf_adiant,
       ticket: 0,
-      fgts: calcular_fgts(adiant_sal_ferias_bruto),
+      fgts: fgtsDoRegime(adiant_sal_ferias_bruto),
       previdencia: 0,
       beneficios: 0
     });
@@ -205,7 +207,7 @@ export function calcularProjecao(dados: SalaryParams): Receipt[] {
       descontos: 0,
       liquido: adicional_terco_ferias_bruto - inss_terco - irrf_terco,
       ticket: 0,
-      fgts: calcular_fgts(adicional_terco_ferias_bruto),
+      fgts: fgtsDoRegime(adicional_terco_ferias_bruto),
       previdencia: 0,
       beneficios: 0
     });
@@ -249,6 +251,8 @@ export function calcularProjecao(dados: SalaryParams): Receipt[] {
     let ano_corrente = dataAtual.getFullYear();
 
     const hasRaise = appliesRaise(dataAtual, dados.mes_aumento);
+    const currentSalarioBruto = hasRaise ? dados.salario_bruto * increaseMultiplier : dados.salario_bruto;
+    const previdencia_mensal = hasRaise ? dados.previdencia_valor * increaseMultiplier : dados.previdencia_valor;
 
     // PJ não tem 13º automático; Servidores têm (igual ao CLT)
     // Pula 13º quando há simulação de demissão (será calculado como 13º proporcional na rescisão)
@@ -261,12 +265,12 @@ export function calcularProjecao(dados: SalaryParams): Receipt[] {
       const inss_13 = calcContribPrevidenciaria(salarioBase13);
       const previdenciaPara13 = objRaise ? dados.previdencia_valor * increaseMultiplier : dados.previdencia_valor;
       const prev_13 = dados.incide_prev_13 ? previdenciaPara13 : 0;
-      const irrf_13 = calcular_irrf(salarioBase13 - inss_13 - prev_13, dados.dependentes);
+      const irrf_13 = calcular_irrf_mensal(salarioBase13, inss_13 + prev_13, dados.dependentes);
 
       const segunda_parcela_13 = (salarioBase13 / 2) - inss_13 - irrf_13 - prev_13;
 
-      recebimentos.push({ data: new Date(ano_corrente, 10, 30), descricao: `13º Salário (1ª Parc.)`, bruto: salarioBase13 / 2, inss: 0, irrf: 0, descontos: 0, liquido: salarioBase13 / 2, ticket: 0, fgts: calcular_fgts(salarioBase13 / 2), previdencia: 0, beneficios: 0 });
-      recebimentos.push({ data: new Date(ano_corrente, 11, 20), descricao: `13º Salário (2ª Parc.)`, bruto: salarioBase13 / 2, inss: inss_13, irrf: irrf_13, descontos: prev_13, liquido: segunda_parcela_13, ticket: 0, fgts: calcular_fgts(salarioBase13 / 2), previdencia: prev_13, beneficios: 0 });
+      recebimentos.push({ data: new Date(ano_corrente, 10, 30), descricao: `13º Salário (1ª Parc.)`, bruto: salarioBase13 / 2, inss: 0, irrf: 0, descontos: 0, liquido: salarioBase13 / 2, ticket: 0, fgts: fgtsDoRegime(salarioBase13 / 2), previdencia: 0, beneficios: 0 });
+      recebimentos.push({ data: new Date(ano_corrente, 11, 20), descricao: `13º Salário (2ª Parc.)`, bruto: salarioBase13 / 2, inss: inss_13, irrf: irrf_13, descontos: prev_13, liquido: segunda_parcela_13, ticket: 0, fgts: fgtsDoRegime(salarioBase13 / 2), previdencia: prev_13, beneficios: 0 });
     }
 
     if (!invalidDate(dados.data_plr)) {
@@ -279,11 +283,13 @@ export function calcularProjecao(dados: SalaryParams): Receipt[] {
           retidoPLR = 0;
           descPlr = "Distribuição Extra";
         } else if (isServidor) {
-          // Gratificação: tabela IRRF normal (não PLR)
-          retidoPLR = calcular_irrf(dados.plr_bruto, dados.dependentes);
+          // Gratificação: soma ao salário do mês e paga o IRRF a mais que isso gera (tabela mensal, não a da PLR)
+          const deducoes = calcContribPrevidenciaria(currentSalarioBruto) + previdencia_mensal;
+          retidoPLR = calcular_irrf_mensal(currentSalarioBruto + dados.plr_bruto, deducoes, dados.dependentes)
+            - calcular_irrf_mensal(currentSalarioBruto, deducoes, dados.dependentes);
           descPlr = "Gratificação Extraord.";
         } else {
-          retidoPLR = calcular_irrf(dados.plr_bruto, 0, TABELA_IRRF_PLR);
+          retidoPLR = calcular_irrf(dados.plr_bruto, TABELA_IRRF_PLR);
         }
         recebimentos.push({ data: new Date(dados.data_plr), descricao: descPlr, bruto: dados.plr_bruto, inss: 0, irrf: retidoPLR, descontos: 0, liquido: dados.plr_bruto - retidoPLR, ticket: 0, fgts: 0, previdencia: 0, beneficios: 0 });
       }
@@ -296,8 +302,6 @@ export function calcularProjecao(dados: SalaryParams): Receipt[] {
       }
     }
 
-    const currentSalarioBruto = hasRaise ? dados.salario_bruto * increaseMultiplier : dados.salario_bruto;
-    const previdencia_mensal = hasRaise ? dados.previdencia_valor * increaseMultiplier : dados.previdencia_valor;
     const ticket_mensal_val = hasRaise ? dados.ticket_mensal * increaseMultiplier : dados.ticket_mensal;
 
     const key = `${ano_corrente}-${mes}`;
@@ -318,9 +322,8 @@ export function calcularProjecao(dados: SalaryParams): Receipt[] {
     const beneficios_proporcionais = (beneficios_total_mes / 30) * dias_fator;
 
     const inss_mes = calcContribPrevidenciaria(salario_bruto_mes);
-    const irrf_mes = calcular_irrf(salario_bruto_mes - inss_mes - previdencia_mes, dados.dependentes);
-    // FGTS existe apenas no CLT
-    const fgts_mes = (!isPJ && !isServidor) ? calcular_fgts(salario_bruto_mes) : 0;
+    const irrf_mes = calcular_irrf_mensal(salario_bruto_mes, inss_mes + previdencia_mes, dados.dependentes);
+    const fgts_mes = fgtsDoRegime(salario_bruto_mes);
 
     const salario_liq_total_original = salario_bruto_mes - inss_mes - irrf_mes - previdencia_mes - outros_desc_mes;
 
@@ -462,7 +465,7 @@ export function calcularRescisao(dados: SalaryParams): RescisaoResult {
   const diasDemissao = data_demissao.getDate();
   const saldoSalarioBruto = (salario / 30) * diasDemissao;
   const inss_saldo = calcular_inss(saldoSalarioBruto);
-  const irrf_saldo = calcular_irrf(saldoSalarioBruto - inss_saldo, dependentes);
+  const irrf_saldo = calcular_irrf_mensal(saldoSalarioBruto, inss_saldo, dependentes);
   verbas.push({
     descricao: `Saldo de Salário (${diasDemissao} dias)`,
     bruto: saldoSalarioBruto,
@@ -482,16 +485,14 @@ export function calcularRescisao(dados: SalaryParams): RescisaoResult {
     // Indenizado: empresa paga os dias à mais
     if (!aviso_previo_trabalhado) {
       avisoBruto = (salario / 30) * diasAviso;
-      const inss_aviso = calcular_inss(avisoBruto);
-      const irrf_aviso = calcular_irrf(avisoBruto - inss_aviso, dependentes);
       verbas.push({
         descricao: `Aviso Prévio Indenizado (${diasAviso} dias)`,
         bruto: avisoBruto,
-        inss: inss_aviso,
-        irrf: irrf_aviso,
-        liquido: avisoBruto - inss_aviso - irrf_aviso,
-        tributavel: true,
-        tooltip: 'Aviso prévio indenizado conforme Lei 12.506/2011.',
+        inss: 0,
+        irrf: 0,
+        liquido: avisoBruto,
+        tributavel: false,
+        tooltip: 'Aviso prévio indenizado conforme Lei 12.506/2011. Verba indenizatória, sem INSS e sem IRRF.',
       });
     }
 
@@ -506,16 +507,14 @@ export function calcularRescisao(dados: SalaryParams): RescisaoResult {
       const feriasVenBruto = (salario / 30) * ferias_vencidas_dias;
       const tercoVen = feriasVenBruto / 3;
       const totalFeriasVen = feriasVenBruto + tercoVen;
-      const inss_fv = tipo_demissao === 'justa_causa' ? 0 : calcular_inss(totalFeriasVen);
-      const irrf_fv = tipo_demissao === 'justa_causa' ? 0 : calcular_irrf(totalFeriasVen - inss_fv, dependentes);
       verbas.push({
         descricao: `Férias Vencidas + 1/3 (${ferias_vencidas_dias}d)`,
         bruto: totalFeriasVen,
-        inss: inss_fv,
-        irrf: irrf_fv,
-        liquido: totalFeriasVen - inss_fv - irrf_fv,
-        tributavel: tipo_demissao !== 'justa_causa',
-        tooltip: 'Férias vencidas não gozadas + adicional de 1/3. Na justa causa, isenta de INSS/IRRF.',
+        inss: 0,
+        irrf: 0,
+        liquido: totalFeriasVen,
+        tributavel: false,
+        tooltip: 'Férias vencidas não gozadas + adicional de 1/3. Verba indenizatória, sem INSS e sem IRRF.',
       });
     }
   }
@@ -527,16 +526,14 @@ export function calcularRescisao(dados: SalaryParams): RescisaoResult {
     const feriasPropBruto = (salario / 12) * ferias_proporcionais_meses;
     const tercoProp = feriasPropBruto / 3;
     const totalFeriasProp = feriasPropBruto + tercoProp;
-    const inss_fp = calcular_inss(totalFeriasProp);
-    const irrf_fp = calcular_irrf(totalFeriasProp - inss_fp, dependentes);
     verbas.push({
       descricao: `Férias Proporcionais + 1/3 (${ferias_proporcionais_meses}/12 avos)`,
       bruto: totalFeriasProp,
-      inss: inss_fp,
-      irrf: irrf_fp,
-      liquido: totalFeriasProp - inss_fp - irrf_fp,
-      tributavel: true,
-      tooltip: `Férias proporcionais referente a ${ferias_proporcionais_meses} ${ferias_proporcionais_meses === 1 ? 'mês' : 'meses'} no período aquisitivo vigente.`,
+      inss: 0,
+      irrf: 0,
+      liquido: totalFeriasProp,
+      tributavel: false,
+      tooltip: `Férias proporcionais referente a ${ferias_proporcionais_meses} ${ferias_proporcionais_meses === 1 ? 'mês' : 'meses'} no período aquisitivo vigente. Verba indenizatória, sem INSS e sem IRRF.`,
     });
   }
 
@@ -548,7 +545,7 @@ export function calcularRescisao(dados: SalaryParams): RescisaoResult {
     const mesesTrabalhados = data_demissao.getMonth() + 1; // 1 a 12
     const decimo13Bruto = (salario / 12) * mesesTrabalhados;
     const inss_13 = calcular_inss(decimo13Bruto);
-    const irrf_13 = calcular_irrf(decimo13Bruto - inss_13, dependentes);
+    const irrf_13 = calcular_irrf_mensal(decimo13Bruto, inss_13, dependentes);
     verbas.push({
       descricao: `13º Proporcional (${mesesTrabalhados}/12 avos)`,
       bruto: decimo13Bruto,
